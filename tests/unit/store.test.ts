@@ -108,6 +108,97 @@ describe('sync', () => {
     expect(one.store.blocks.size).toBe(0);
     one.engine.stop(); two.engine.stop();
   });
+  describe('when the server takes a change but its reply is lost', () => {
+    const b = () => span(1, 3, { title: 'First', notes: 'n' });
+    const titles = () => [...server.docs.values()].filter((d) => d.store === 'blocks').map((d) => (d.doc as any)?.title ?? null);
+    const lose = async (d: Awaited<ReturnType<typeof device>>) => { server.loseReply = true; await d.engine.sync(); clearTimeout((d.engine as any).timer); expect(d.engine.status).toBe('offline'); };
+    /** The page closes and opens again on the same storage. */
+    const reopen = async (d: Awaited<ReturnType<typeof device>>) => { d.engine.stop(); await d.store.idle(); const store = await Store.open(d.db); return { db: d.db, store, engine: new SyncEngine(store, server, d.db) }; };
+    const conflicts = (d: { engine: SyncEngine }) => { let n = 0; d.engine.addEventListener('conflict', () => n++); return () => n; };
+
+    it('keeps a later edit, also after the page is reopened', async () => {
+      for (const again of [false, true]) {
+        server = new FakeAdapter();
+        let d: any = await device();
+        const x = b();
+        await d.store.commit('Add', put(x));
+        await lose(d);
+        await d.store.commit('Rename', put({ ...x, title: 'Second' }));
+        if (again) d = await reopen(d);
+        const clashes = conflicts(d);
+        await d.engine.sync();
+        expect([titles(), d.store.blocks.get(x.id).title, clashes(), d.store.outbox.size]).toEqual([['Second'], 'Second', 0, 0]);
+        d.engine.stop();
+      }
+    });
+    it('keeps a later edit when the first change arrives late, between asking for news and sending', async () => {
+      const d = await device();
+      const x = b();
+      await d.store.commit('Add', put(x));
+      const push = server.push.bind(server);
+      let late: any = null;
+      server.push = async (c) => { late = c; throw new Error('no answer yet'); };
+      await d.engine.sync();
+      clearTimeout((d.engine as any).timer);
+      await d.store.commit('Rename', put({ ...x, title: 'Second' }));
+      server.push = async (c) => { if (late) { const l = late; late = null; await push(l); } return push(c); };
+      const clashes = conflicts(d);
+      await d.engine.sync();
+      expect([titles(), d.store.blocks.get(x.id)?.title, clashes()]).toEqual([['Second'], 'Second', 0]);
+      d.engine.stop();
+    });
+    it('can go back to how things were, and copes with an attempt that never arrived', async () => {
+      const d = await device();
+      const x = b();
+      await d.store.commit('Add', put(x));
+      await d.engine.sync();
+      await d.store.commit('Rename', put({ ...x, title: 'Second' }));
+      await lose(d);
+      await d.store.commit('Rename', put({ ...x, title: 'Third' }));
+      const push = server.push;
+      server.push = async () => { throw new Error('never sent'); };
+      await d.engine.sync();
+      clearTimeout((d.engine as any).timer);
+      server.push = push;
+      await d.store.commit('Rename', put(x));
+      await d.engine.sync();
+      expect([titles(), d.store.blocks.get(x.id)?.title, d.store.outbox.size]).toEqual([['First'], 'First', 0]);
+      d.engine.stop();
+    });
+    it('deletes what was added, and brings back what was deleted', async () => {
+      const d = await device();
+      const x = b();
+      await d.store.commit('Add', put(x));
+      await lose(d);
+      await d.store.commit('Delete', [{ store: 'blocks', id: x.id, doc: null }]);
+      await d.engine.sync();
+      expect([titles(), d.store.blocks.size]).toEqual([[null], 0]);
+      const y = b();
+      await d.store.commit('Add', put(y));
+      await d.engine.sync();
+      await d.store.commit('Delete', [{ store: 'blocks', id: y.id, doc: null }]);
+      await lose(d);
+      d.store.undo();
+      await d.engine.sync();
+      expect([titles(), d.store.blocks.get(y.id)?.notes]).toEqual([[null, 'First'], 'n']);
+      d.engine.stop();
+    });
+    it("still gives way to somebody else's edit", async () => {
+      const one = await device(), two = await device();
+      const x = b();
+      await one.store.commit('Add', put(x));
+      await lose(one);
+      await two.engine.sync();
+      await two.store.commit('Rename', put({ ...x, title: 'Theirs' }));
+      await two.engine.sync();
+      await one.store.commit('Rename', put({ ...x, title: 'Mine' }));
+      const clashes = conflicts(one);
+      await one.engine.sync();
+      expect([titles(), one.store.blocks.get(x.id)?.title, clashes()]).toEqual([['Theirs'], 'Theirs', 1]);
+      one.engine.stop(); two.engine.stop();
+    });
+  });
+
   it('merges offline edits, keeping the first to arrive on a clash', async () => {
     const one = await device(), two = await device();
     const b = span(1, 3);

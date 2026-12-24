@@ -6,6 +6,7 @@ interface Entry { label: string; patches: Patch[] }
 export interface RemoteDoc { store: StoreName; id: string; doc: AnyDoc | null }
 
 const HISTORY_LIMIT = 200;
+export const MAX_TRIED = 8;
 
 /**
  * In-memory truth for the UI, written through to durable storage.
@@ -110,7 +111,11 @@ export class Store extends EventTarget {
   }
 
   private save(patches: Patch[], entry: Entry): Promise<void> {
-    const rows = patches.map((p) => ({ key: docKey(p.store, p.id), store: p.store, id: p.id, seq: ++this.seq }));
+    const rows: OutboxRow[] = patches.map((p) => {
+      const key = docKey(p.store, p.id);
+      const tried = this.outbox.get(key)?.tried;
+      return { key, store: p.store, id: p.id, seq: ++this.seq, ...(tried && { tried }) };
+    });
     const previous = rows.map((r) => this.outbox.get(r.key));
     for (const r of rows) this.outbox.set(r.key, r);
     this.dispatchEvent(new Event('dirty'));
@@ -151,6 +156,7 @@ export class Store extends EventTarget {
   async applyRemote(docs: RemoteDoc[], sentSeq?: Map<string, number>) {
     const changes: Change[] = [];
     const sent: string[] = [];
+    const kept: OutboxRow[] = [];
     const bases: { key: string; doc: AnyDoc | null }[] = [];
     for (const r of docs) {
       const key = docKey(r.store, r.id);
@@ -159,6 +165,7 @@ export class Store extends EventTarget {
       if (row && !(confirmed && sentSeq!.get(key) === row.seq)) {
         // For a pushed document that changed again meanwhile, the base moves but the local copy stays.
         if (!confirmed) continue;
+        if (row.tried) { delete row.tried; kept.push(row); }
       } else {
         changes.push({ store: r.store, id: r.id, doc: r.doc });
         if (row) { this.outbox.delete(key); sent.push(key); }
@@ -168,15 +175,34 @@ export class Store extends EventTarget {
       bases.push({ key, doc: r.doc });
     }
     this.apply(changes);
-    await this.track(this.write({ docs: changes, sent, bases }).then(() => this.announce(), () => {
+    await this.track(this.write({ docs: changes, outbox: kept, sent, bases }).then(() => this.announce(), () => {
       this.dispatchEvent(new CustomEvent('error', { detail: 'Could not store the latest changes on this device. They will be fetched again next time.' }));
     }));
+  }
+
+  /**
+   * Notes what is about to be sent, before it is sent. If the reply never comes, the next attempt can tell the
+   * server which version may already be there.
+   */
+  async markTried(sending: { key: string; doc: AnyDoc | null }[]) {
+    const rows: OutboxRow[] = [];
+    for (const { key, doc } of sending) {
+      const row = this.outbox.get(key);
+      if (!row || (row.tried && deepEqual(row.tried.at(-1), doc))) continue;
+      row.tried = [...(row.tried ?? []), doc].slice(-MAX_TRIED);
+      rows.push(row);
+    }
+    if (rows.length) await this.track(this.write({ docs: [], outbox: rows }));
   }
 
   /** Queues every document for upload, for when the home server has lost its data. */
   async markAllUnsent() {
     const rows: OutboxRow[] = [];
-    for (const store of STORES) for (const id of this.map(store).keys()) rows.push({ key: docKey(store, id), store, id, seq: ++this.seq });
+    for (const store of STORES) for (const id of this.map(store).keys()) {
+      const key = docKey(store, id);
+      const tried = this.outbox.get(key)?.tried;
+      rows.push({ key, store, id, seq: ++this.seq, ...(tried && { tried }) });
+    }
     for (const r of rows) this.outbox.set(r.key, r);
     const bases = [...this.bases.keys()].map((key) => ({ key, doc: null }));
     this.bases.clear();

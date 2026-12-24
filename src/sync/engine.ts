@@ -1,4 +1,4 @@
-import { STORES } from '../core/types';
+import { STORES, type AnyDoc } from '../core/types';
 import type { Cursor, FileRow } from '../store/db';
 import { docKey } from '../store/db';
 import type { RemoteDoc, Store } from '../store/store';
@@ -99,13 +99,15 @@ export class SyncEngine extends EventTarget {
       const sent = new Map(rows.map((r) => [r.key, r.seq]));
       const changes: PushChange[] = [];
       const settled: RemoteDoc[] = [];
+      const sending: { key: string; doc: AnyDoc | null }[] = [];
       for (const r of rows) {
         const local = this.store.map(r.store).get(r.id) ?? null;
         const base = this.store.bases.get(r.key) ?? null;
-        const change = diffChange(r.store, r.id, local, base);
-        if (change) changes.push(change);
+        const change = diffChange(r.store, r.id, local, base, r.tried);
+        if (change) { changes.push(change); sending.push({ key: r.key, doc: local }); }
         else settled.push({ store: r.store, id: r.id, doc: base });
       }
+      await this.store.markTried(sending);
       const result = changes.length ? await this.adapter.push(changes) : { docs: [], conflicts: 0 };
       await this.store.applyRemote([...settled, ...result.docs], sent);
       if (result.conflicts) this.dispatchEvent(new CustomEvent('conflict', { detail: result.conflicts }));

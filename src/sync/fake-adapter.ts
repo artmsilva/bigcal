@@ -13,6 +13,8 @@ export class FakeAdapter implements SyncAdapter {
   role: Role = 'editor';
   online = true;
   pushes = 0;
+  /** Takes the next push but loses the reply. */
+  loseReply = false;
   /** Runs while a push is in flight. */
   duringPush: (() => void) | null = null;
 
@@ -36,6 +38,7 @@ export class FakeAdapter implements SyncAdapter {
       return { store: c.store, id: c.id, doc: r.doc };
     });
     this.duringPush?.();
+    if (this.loseReply) { this.loseReply = false; throw new Error('reply lost'); }
     return { docs, conflicts };
   }
   private check() { if (!this.online) throw new Error('offline'); }

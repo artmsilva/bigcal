@@ -1,7 +1,8 @@
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { AnyDoc, Block, Frame, Layer, StoreName } from '../core/types';
 
-export interface OutboxRow { key: string; store: StoreName; id: string; seq: number }
+/** `tried` holds versions sent to the server that it has not confirmed, oldest first, with null for a deletion. */
+export interface OutboxRow { key: string; store: StoreName; id: string; seq: number; tried?: (AnyDoc | null)[] }
 /** The copy the server last confirmed, used to work out what changed here. */
 export interface BaseRow { key: string; doc: AnyDoc }
 export interface FileRow { id: string; blockId: string; blob: Blob; uploaded: boolean }

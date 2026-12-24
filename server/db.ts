@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { STORES, type AnyDoc, type Block, type Layer, type StoreName } from '../src/core/types';
 import { mergeChange, type PushChange } from '../src/sync/merge';
 import type { Role } from '../src/sync/adapter';
+import { MAX_TRIED } from '../src/store/store';
 
 interface Row { store: StoreName; id: string; json: string | null; rev: number }
 export interface Conflict { id: number; store: StoreName; docId: string; title: string; lost: Record<string, unknown>; at: number }
@@ -131,6 +132,7 @@ export function validateChange(c: any): asserts c is PushChange {
   need(typeof c.id === 'string' && /^[\w-]{1,64}$/.test(c.id), 'id');
   need(c.fields === null || (typeof c.fields === 'object' && !Array.isArray(c.fields)), 'fields');
   need(c.base === null || (typeof c.base === 'object' && !Array.isArray(c.base)), 'base');
+  need(c.tried === undefined || (Array.isArray(c.tried) && c.tried.length <= MAX_TRIED && c.tried.every((t: unknown) => typeof t === 'object' && !Array.isArray(t))), 'earlier versions');
 }
 
 function validateDoc(store: StoreName, doc: any) {

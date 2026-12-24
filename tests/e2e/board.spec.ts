@@ -174,3 +174,15 @@ test('at hours, a card has a working checklist and links', async ({ page, home }
   await expect.poll(() => page.evaluate(() => ([...(globalThis as any).bigcal.app.store.blocks.values()] as any[])[0].checklist[0].done)).toBe(true);
   await expect(page.getByRole('link', { name: 'List' })).toHaveAttribute('href', 'https://example.com/');
 });
+
+test('a burst of edits survives the page closing straight after', async ({ page, home }) => {
+  const b = await new Board(page).open(home.url);
+  const id = await b.add('First', DAY, 1);
+  await page.evaluate((id) => {
+    const { store } = (globalThis as any).bigcal.app;
+    for (const title of ['Second', 'Third', 'Fourth', 'Fifth']) void store.commit('Rename', [{ store: 'blocks', id, doc: { ...store.blocks.get(id), title } }]);
+  }, id);
+  await page.reload();
+  await page.waitForFunction(() => (globalThis as any).bigcal?.app.where === 'synced');
+  expect(await b.blocks()).toEqual([`Fifth: ${DAY} to ${DAY}`]);
+});

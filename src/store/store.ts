@@ -1,5 +1,5 @@
 import { deepEqual, DEFAULT_LAYERS, STORES, type AnyDoc, type Block, type Docs, type Frame, type Layer, type StoreName } from '../core/types';
-import { docKey, type Change, type OutboxRow, type Persistence } from './db';
+import { docKey, type Change, type OutboxRow, type Persistence, type WriteBatch } from './db';
 
 interface Patch { store: StoreName; id: string; before: AnyDoc | null; after: AnyDoc | null }
 interface Entry { label: string; patches: Patch[] }
@@ -114,8 +114,8 @@ export class Store extends EventTarget {
     const previous = rows.map((r) => this.outbox.get(r.key));
     for (const r of rows) this.outbox.set(r.key, r);
     this.dispatchEvent(new Event('dirty'));
-    const write = this.saving.then(() => this.db?.write({ docs: patches.map((p) => ({ store: p.store, id: p.id, doc: p.after })), outbox: rows }));
-    this.saving = write.then(() => this.announce(), () => {
+    const write = this.write({ docs: patches.map((p) => ({ store: p.store, id: p.id, doc: p.after })), outbox: rows });
+    return this.track(write.then(() => this.announce(), () => {
       const undo: Change[] = [];
       patches.forEach((p, i) => {
         if (this.outbox.get(rows[i].key) === rows[i]) {
@@ -128,8 +128,17 @@ export class Store extends EventTarget {
       this.redos = this.redos.filter((e) => e !== entry);
       this.apply(undo);
       this.dispatchEvent(new CustomEvent('error', { detail: `Could not save "${entry.label}", so it was undone. This device may be out of storage space.` }));
-    });
-    return this.saving;
+    }));
+  }
+
+  /**
+   * Starts at once rather than waiting for the save before it, so closing the page right after a burst
+   * of edits loses none of them. The database itself runs overlapping writes in the order they were made.
+   */
+  private async write(batch: WriteBatch) { await this.db?.write(batch); }
+  private track(done: Promise<void>): Promise<void> {
+    this.saving = Promise.allSettled([this.saving, done]).then(() => {});
+    return done;
   }
 
   /** Resolves when everything so far has been written. */
@@ -159,10 +168,9 @@ export class Store extends EventTarget {
       bases.push({ key, doc: r.doc });
     }
     this.apply(changes);
-    this.saving = this.saving.then(() => this.db?.write({ docs: changes, sent, bases })).then(() => this.announce(), () => {
+    await this.track(this.write({ docs: changes, sent, bases }).then(() => this.announce(), () => {
       this.dispatchEvent(new CustomEvent('error', { detail: 'Could not store the latest changes on this device. They will be fetched again next time.' }));
-    });
-    await this.saving;
+    }));
   }
 
   /** Queues every document for upload, for when the home server has lost its data. */
@@ -172,8 +180,7 @@ export class Store extends EventTarget {
     for (const r of rows) this.outbox.set(r.key, r);
     const bases = [...this.bases.keys()].map((key) => ({ key, doc: null }));
     this.bases.clear();
-    this.saving = this.saving.then(() => this.db?.write({ docs: [], outbox: rows, bases }));
-    await this.saving;
+    await this.track(this.write({ docs: [], outbox: rows, bases }));
   }
 
   private changed() {

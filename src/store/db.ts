@@ -82,6 +82,8 @@ export class Db implements Persistence {
     for (const row of batch.outbox ?? []) ops.push(tx.objectStore('outbox').put(row));
     for (const key of batch.sent ?? []) ops.push(tx.objectStore('outbox').delete(key));
     for (const b of batch.bases ?? []) ops.push(b.doc ? tx.objectStore('bases').put({ key: b.key, doc: b.doc }) : tx.objectStore('bases').delete(b.key));
+    // Asks to finish now, instead of after each request has been answered.
+    tx.commit();
     await Promise.all([...ops, tx.done]);
   }
 

@@ -2,6 +2,18 @@
 
 A wall calendar you can zoom, from the whole year down to the hour. Drag to plan, on any device at home. It stores its data on your own devices and, if you run the server, on your own Home Assistant.
 
+![The year view: a strip for each month, with a lane for each layer](docs/year.png)
+
+| Month | Hours |
+|---|---|
+| ![A month grid with trips, sprints and appointments](docs/month.png) | ![Days side by side, hour by hour](docs/hours.png) |
+
+| Phone | E-ink screen |
+|---|---|
+| <img src="docs/phone.png" width="260" alt="The month view on a phone"> | <img src="docs/eink.png" width="520" alt="The month as a black and white image for a TRMNL screen"> |
+
+The plans shown are the built-in examples.
+
 ## Run it
 
 You need Node 22.13 or newer.
@@ -20,7 +32,7 @@ Open `http://localhost:8377`, or this computer's address from another device at 
 2. Install **Bigcal**. The first install downloads about 100 MB.
 3. Follow [homeassistant/DOCS.md](homeassistant/DOCS.md), which also covers wall screens, TRMNL and backups.
 
-To release a change, raise the version with `npm version patch --no-git-tag-version`, run `npm run package` so `homeassistant/config.yaml` gets the same number, and push both to `main`. GitHub then tests it, builds the image for ARM and Intel, and publishes it to `ghcr.io/artmsilva/bigcal`. Home Assistant offers the update once it next checks. Pushes that keep the version are only tested.
+To release a change, describe it in [CHANGELOG.md](CHANGELOG.md), raise the version with `npm version patch --no-git-tag-version`, run `npm run package` so the files in `homeassistant` match, and push to `main`. GitHub then tests it, builds the image for ARM and Intel, and publishes it to `ghcr.io/artmsilva/bigcal`. Home Assistant offers the update once it next checks. Pushes that keep the version are only tested.
 
 ## Use it
 
@@ -78,4 +90,6 @@ A live Google or CalDAV connection would be another `SyncAdapter` (`src/sync/ada
 npm run typecheck && npm test && npm run build && npm run e2e
 ```
 
-`npm run perf` measures drawing speed with 10,000 blocks. Licenses of included projects are in [THIRD-PARTY.md](THIRD-PARTY.md).
+`npm run perf` measures drawing speed with 10,000 blocks. `npm run screenshots` redraws the pictures above after a build.
+
+Notes for coding agents are in [AGENTS.md](AGENTS.md), and the people behind the project in [CONTRIBUTORS.md](CONTRIBUTORS.md). Licenses of included projects are in [THIRD-PARTY.md](THIRD-PARTY.md).

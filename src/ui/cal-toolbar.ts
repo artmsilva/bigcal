@@ -44,6 +44,7 @@ export class CalToolbar extends LitElement {
       .layers { order: 6; }
     }
     @media (max-width: 480px) { .roomy { display: none; } }
+    @media (max-width: 360px) { h1 { font-size: 18px; padding-left: 6px; margin-right: 0; } .status { padding-inline: 5px; } }
   `];
   @property({ attribute: false }) app!: AppState;
   private refresh = () => this.requestUpdate();

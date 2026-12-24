@@ -91,7 +91,11 @@ export function drawTints(ctx: Ctx, scene: Scene, o: DrawOptions) {
       ctx.font = display(Math.min(14, t.tab.h * 0.8), 600);
       box(ctx, { x: t.tab.x, y: t.tab.y + 2, w: Math.min(t.tab.w, ctx.measureText(t.frame.title).width + 6), h: t.tab.h - 2 }, o.theme.sheet);
     }
-    if (t.tab) label(ctx, t.frame.title, t.tab.x + 2, t.tab.y + t.tab.h / 2 + 1, { font: display(Math.min(14, t.tab.h * 0.8), 600), color: o.theme.ink, base: 'middle', width: t.tab.w - 4 });
+    if (!t.tab) continue;
+    // A "+N" in the same line covers the title, so the title stops before it.
+    const { tab } = t;
+    const end = Math.min(tab.x + tab.w, ...scene.badges.filter((b) => b.x + b.w > tab.x && b.y < tab.y + tab.h && b.y + b.h > tab.y).map((b) => b.x));
+    label(ctx, t.frame.title, tab.x + 2, tab.y + tab.h / 2 + 1, { font: display(Math.min(14, tab.h * 0.8), 600), color: o.theme.ink, base: 'middle', width: end - tab.x - 4 });
   }
 }
 

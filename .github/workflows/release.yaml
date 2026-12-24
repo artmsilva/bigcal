@@ -68,8 +68,9 @@ jobs:
         run: |
           npm ci
           npm run package
-          # Home Assistant downloads the version named in this file, so it must be the one being published.
-          git diff --exit-code homeassistant/config.yaml
+          # Home Assistant reads both files from the repository, so they must match what is being published.
+          git diff --exit-code homeassistant/config.yaml homeassistant/CHANGELOG.md
+          grep -q "^## ${{ steps.version.outputs.version }}$" CHANGELOG.md || { echo 'Add this version to CHANGELOG.md.'; exit 1; }
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
         if: steps.version.outputs.new == 'true'
         with:

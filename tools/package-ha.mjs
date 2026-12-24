@@ -18,6 +18,9 @@ execFileSync('npm', ['install', '--package-lock-only', '--no-audit', '--no-fund'
 const config = 'homeassistant/config.yaml';
 writeFileSync(config, readFileSync(config, 'utf8').replace(/^version: .*$/m, `version: "${version}"`));
 
+// Home Assistant shows this one beside each update.
+cpSync('CHANGELOG.md', 'homeassistant/CHANGELOG.md');
+
 const icon = createCanvas(128, 128);
 icon.getContext('2d').drawImage(await loadImage('public/icon.svg'), 0, 0, 128, 128);
 writeFileSync('homeassistant/icon.png', icon.toBuffer('image/png'));

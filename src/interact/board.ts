@@ -191,9 +191,13 @@ export class Board extends EventTarget {
   }
   showToday() {
     if (this.layout === 'strips') this.showYear(this.now.day);
-    // Centring today on a phone would cut the week off at both sides.
     else if (this.size.w < PHONE && this.camera.zoom <= MACRO_LIMIT) this.showMonth(this.now.day);
-    else this.goTo(this.now.day, this.camera.zoom);
+    else {
+      const c = this.centered(this.now.day, this.camera.zoom);
+      // Where a whole week fits, centring on the day alone would cut the week off at one side.
+      const spare = this.size.w - MONTH_W * c.zoom;
+      this.moveTo(spare < 0 ? c : { ...c, panX: spare / 2 - monthRect('grid', monthOfDay(this.now.day)).x * c.zoom });
+    }
   }
   /** Zoom 100% where the view already is. */
   resetZoom() { this.moveTo(this.centered(this.focusDay, 1)); }

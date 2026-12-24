@@ -5,7 +5,7 @@
 - On phones, the whole week fits across the screen and the title no longer runs under the buttons.
 - Year, Month and Hours buttons on phones and tablets.
 - Month names in the year view, and larger weekday names, on phones.
-- Today keeps the whole week in view on phones.
+- Today keeps the whole week in view.
 - The welcome card explains how to add plans by touch, and fits small screens.
 - The calendar redraws as soon as its fonts arrive.
 - Typing in a field no longer zooms the page on iPhones.

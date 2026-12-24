@@ -13,6 +13,7 @@
     "e2e": "playwright test --trace off",
     "perf": "PERF=1 playwright test --trace off --project 'New York'",
     "snapshot": "node dist-server/snapshot-cli.js",
+    "screenshots": "node tools/screenshots.mjs",
     "package": "npm run build && node tools/package-ha.mjs"
   },
   "dependencies": {

@@ -155,6 +155,10 @@ for (const [width, height] of [[320, 568], [393, 730], [740, 360], [768, 1024]])
     const p = await phone.newPage();
     await new Board(p).open(home.url);
     await expect(p.getByText('Choose Add a plan')).toBeVisible();
+    await p.evaluate(() => document.fonts.ready);
+    // The longest title there is.
+    await p.evaluate(() => { const { board } = (globalThis as any).bigcal.app; board.showMonth(Date.parse('2026-09-15') / 864e5, false); });
+    await expect(p.getByRole('heading', { name: 'September 2026' })).toBeVisible();
     const buttons = await p.evaluate(() => {
       const root = document.querySelector('cal-app')!.shadowRoot!;
       const bar = root.querySelector('cal-toolbar')!.shadowRoot!;
@@ -170,7 +174,7 @@ for (const [width, height] of [[320, 568], [393, 730], [740, 360], [768, 1024]])
       for (const b of buttons) if (a !== b) expect(a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5, `${a.name} over ${b.name}`).toBe(false);
     }
     // Month and Today both leave whole weeks on screen.
-    for (const name of ['Month', 'Today']) {
+    for (const name of ['Today', 'Month']) {
       await p.getByRole('button', { name, exact: true }).click();
       await p.waitForTimeout(500);
       const m = await p.evaluate(() => {

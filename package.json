@@ -1,0 +1,38 @@
+{
+  "name": "bigcal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A zoomable wall calendar: a year at a glance, down to the hour.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && node tools/build-server.mjs",
+    "start": "node dist-server/main.js",
+    "e2e": "playwright test --trace off",
+    "snapshot": "node dist-server/snapshot-cli.js",
+    "package": "npm run build && node tools/package-ha.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "ical.js": "^2.2.1",
+    "idb": "^8.0.4",
+    "lit": "^3.3.3",
+    "rrule-temporal": "^2.3.2",
+    "temporal-polyfill": "^1.0.9",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

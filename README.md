@@ -16,15 +16,11 @@ Open `http://localhost:8377`, or this computer's address from another device at 
 
 ## Install it on Home Assistant
 
-**Not ready to install from this repository yet.** Home Assistant needs the built files in `homeassistant/app`, and they are not kept here. `npm run package` makes them. To publish, commit them with `git add -f homeassistant/app`.
-
-Once they are in the repository:
-
 1. In Home Assistant, go to **Settings → Apps → App store → ⋮ → Repositories** and add this repository's address. It must be public.
 2. Install **Bigcal**. The first install downloads about 100 MB.
 3. Follow [homeassistant/DOCS.md](homeassistant/DOCS.md), which also covers wall screens, TRMNL and backups.
 
-To publish a change: raise `version` in `package.json`, run `npm run package`, and commit `homeassistant/`, with `git add -f` for its `app` folder.
+To release a change, raise the version with `npm version patch --no-git-tag-version`, run `npm run package` so `homeassistant/config.yaml` gets the same number, and push both to `main`. GitHub then tests it, builds the image for ARM and Intel, and publishes it to `ghcr.io/artmsilva/bigcal`. Home Assistant offers the update once it next checks. Pushes that keep the version are only tested.
 
 ## Use it
 

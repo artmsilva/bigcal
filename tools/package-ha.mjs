@@ -1,4 +1,4 @@
-// Copies the built app into homeassistant/app, so Home Assistant only has to assemble the image.
+// Copies the built app into homeassistant/app, ready for the image to be built from it.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -21,4 +21,4 @@ writeFileSync(config, readFileSync(config, 'utf8').replace(/^version: .*$/m, `ve
 const icon = createCanvas(128, 128);
 icon.getContext('2d').drawImage(await loadImage('public/icon.svg'), 0, 0, 128, 128);
 writeFileSync('homeassistant/icon.png', icon.toBuffer('image/png'));
-console.log(`Packaged ${version}. To publish it, commit homeassistant/ and use git add -f for homeassistant/app.`);
+console.log(`Packaged ${version}. The image can be built from homeassistant/.`);

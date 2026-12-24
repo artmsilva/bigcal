@@ -6,4 +6,7 @@ COPY app/package.json app/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY app/ ./
 EXPOSE 8377 8099
+# Home Assistant reads these.
+ARG BUILD_VERSION=dev
+LABEL io.hass.version="$BUILD_VERSION" io.hass.type="app" io.hass.arch="aarch64|amd64"
 CMD ["node", "main.js"]

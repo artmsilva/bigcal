@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build && node tools/build-server.mjs",
+    "site": "vite build -c site/vite.config.ts",
     "start": "node dist-server/main.js",
     "e2e": "playwright test --trace off",
     "perf": "PERF=1 playwright test --trace off --project 'New York'",
@@ -33,6 +34,7 @@
     "@types/ws": "^8.18.2",
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.9",
+    "marked": "^18.4.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

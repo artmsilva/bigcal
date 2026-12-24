@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafcfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#162630" media="(prefers-color-scheme: dark)" />
+    <title>Bigcal, a wall calendar you can zoom</title>
+    <meta name="description" content="See the whole year, then zoom down to the hour. A shared calendar for every screen at home, running on your own Home Assistant." />
+    <meta property="og:title" content="Bigcal, a wall calendar you can zoom" />
+    <meta property="og:description" content="See the whole year, then zoom down to the hour. Runs on your own Home Assistant." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://artmsilva.github.io/bigcal/card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../public/icon.svg" />
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./tour.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#more">Skip the tour</a>
+    <header>
+      <a class="name" href="./index.html"><img src="../public/icon.svg" alt="" width="28" height="28" />Bigcal</a>
+      <nav aria-label="Site">
+        <a href="./guide.html">Guide</a>
+        <a href="https://github.com/artmsilva/bigcal">GitHub</a>
+        <a class="button" href="./demo.html">Try it</a>
+      </nav>
+    </header>
+    <main>
+      <div class="tour">
+        <section class="step">
+          <h1>The whole year, down to the hour</h1>
+          <p class="lead">Bigcal is a wall calendar you can zoom. Every screen at home shows the same board, and it runs on your own Home Assistant.</p>
+          <p class="actions"><a class="button" href="./demo.html">Try it with example plans</a> <a class="button quiet" href="#install">Install it</a></p>
+          <p class="hint">Or scroll to zoom in.</p>
+        </section>
+        <div class="stage" role="img" aria-label="The calendar board with example plans. It zooms from a year of month strips, to the month of May, to the hours of one day as you scroll.">
+          <noscript><img src="../docs/year.png" alt="" /></noscript>
+        </div>
+        <section class="step">
+          <h2>Closer in, the month</h2>
+          <p>Trips and projects run across the weeks as bars, with appointments beneath them. When a day is too full to show everything, a count opens the rest.</p>
+        </section>
+        <section class="step">
+          <h2>Closer still, the hours</h2>
+          <p>Appointments open up to show their notes, links and checklists. The day you were looking at stays in place all the way in.</p>
+          <p class="actions"><a class="button" href="./demo.html">Try it with example plans</a></p>
+        </section>
+      </div>
+
+      <section class="wide type" id="more">
+        <div>
+          <h2>Drag it, or type it</h2>
+          <p>Drag across empty days to block them out. Drag a plan to move it, or its edge to make it longer.</p>
+          <p>Or press Ctrl K (⌘K on a Mac) and write it the way you would say it.</p>
+        </div>
+        <dl>
+          <div><dt>Lisbon trip 12-19 Mar #travel</dt><dd>adds eight days to your Travel layer</dd></div>
+          <div><dt>Dentist Tue 3pm 45m</dt><dd>books the next Tuesday, 3:00 to 3:45</dd></div>
+          <div><dt>Oct 2027</dt><dd>takes you to that month</dd></div>
+        </dl>
+      </section>
+
+      <section class="wide screens">
+        <div class="words">
+          <h2>One board, every screen</h2>
+          <p>Change a plan on your laptop and it changes on the phone in your hand and the tablet on the wall.</p>
+          <p>Wall screens follow today's date and have no buttons to press by accident. E-ink displays such as TRMNL get a crisp black and white picture.</p>
+          <p><a href="./guide.html#wall-screens">Set up a wall screen</a></p>
+        </div>
+        <img class="phone" src="../docs/phone.png" width="786" height="1520" loading="lazy" alt="The month view on a phone, in dark colours" />
+        <img class="eink" src="../docs/eink.png" width="800" height="480" loading="lazy" alt="A month drawn in black and white for an e-ink screen" />
+      </section>
+
+      <section class="wide home">
+        <h2>It stays at home</h2>
+        <div class="facts">
+          <p><strong>No account.</strong> Your plans are kept on your Home Assistant and in your own browsers. Home Assistant's backups include them.</p>
+          <p><strong>Works offline.</strong> Each device has a full copy. If the connection drops, keep planning and it catches up later.</p>
+          <p><strong>Look freely, edit with a passcode.</strong> Anyone on your network can see the board. Layers you mark private only reach devices that can edit.</p>
+        </div>
+        <p class="note">The home network address is not encrypted, so keep it inside your home. <a href="./guide.html#who-can-see-and-edit">Who can see and edit</a> has the details.</p>
+      </section>
+
+      <section class="wide install" id="install">
+        <div>
+          <h2>Install it on Home Assistant</h2>
+          <ol>
+            <li><a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fartmsilva%2Fbigcal">Add Bigcal to your app store</a>, or paste this under <b>Settings → Apps → App store → ⋮ → Repositories</b>:
+              <code class="address">https://github.com/artmsilva/bigcal</code></li>
+            <li>Install <b>Bigcal</b>, set a passcode on its Configuration tab, and start it.</li>
+            <li>Open <b>Calendar</b> in the sidebar.</li>
+          </ol>
+          <p class="note">This needs Home Assistant OS, on a 64-bit ARM device such as the Green, or an Intel or AMD computer.</p>
+        </div>
+        <div>
+          <h2>Or on any computer</h2>
+          <p>With Node 22.13 or newer:</p>
+          <pre tabindex="0"><code>git clone https://github.com/artmsilva/bigcal
+cd bigcal
+npm install
+npm run build
+BIGCAL_PASSCODE="only you know" npm start</code></pre>
+          <p>Then open <code>http://localhost:8377</code>.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>All plans shown are examples.</p>
+      <p><a href="./guide.html">Guide</a> <a href="https://github.com/artmsilva/bigcal/blob/main/CHANGELOG.md">What's new</a> <a href="https://github.com/artmsilva/bigcal/issues">Report a problem</a></p>
+    </footer>
+  </body>
+</html>

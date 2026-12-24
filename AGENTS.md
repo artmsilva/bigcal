@@ -9,10 +9,11 @@ npm install
 npm run typecheck
 npm test
 npm run build
+npm run site
 npm run e2e
 ```
 
-- The browser tests run what is in `dist` and `dist-server`, so build first.
+- The browser tests run what is in `dist`, `dist-server` and `dist-site`, so build first.
 - One browser test: `npm run e2e -- -g "part of its name"`.
 - `npm run perf` draws 10,000 blocks. Run it after changing `src/layout` or `src/render`.
 
@@ -24,6 +25,8 @@ npm run e2e
 - Take the zoom where they swap from `macroLimit(size)`, not from `MACRO_LIMIT`: small screens use a lower one.
 - All edits go through `store.commit`, which handles undo, saving and syncing. Start each IndexedDB write at once: chaining them loses the last edits when a page closes.
 - Browser features that need HTTPS are missing at the home network address. Do not depend on them.
+
+- The website's guide is made from sections of `README.md` and `homeassistant/DOCS.md`, found by heading. Renaming one means changing `site/guide.ts`; the build stops if a heading is missing.
 
 ## Security
 

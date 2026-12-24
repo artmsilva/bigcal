@@ -61,6 +61,10 @@ export class Db implements Persistence {
 
   static destroy = (name = 'bigcal') => deleteDB(name);
   close() { this.db.close(); }
+  async clear() {
+    const tx = this.db.transaction(this.db.objectStoreNames, 'readwrite');
+    await Promise.all([...[...this.db.objectStoreNames].map((n) => tx.objectStore(n).clear()), tx.done]);
+  }
 
   async load() {
     const tx = this.db.transaction(['blocks', 'layers', 'frames', 'outbox', 'bases']);

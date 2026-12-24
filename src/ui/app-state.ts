@@ -15,14 +15,19 @@ export class AppState extends EventTarget {
   hello: Hello | null = null;
   engine: SyncEngine | null = null;
   readonly home = new HomeAdapter();
-  private channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('bigcal') : null;
+  private channel: BroadcastChannel | null;
 
-  private constructor(readonly db: Db, readonly store: Store, readonly board: Board) { super(); }
+  private constructor(readonly db: Db, readonly store: Store, readonly board: Board, demo: boolean) {
+    super();
+    this.channel = !demo && 'BroadcastChannel' in globalThis ? new BroadcastChannel('bigcal') : null;
+  }
 
-  static async start(): Promise<AppState> {
-    const db = await Db.open();
+  /** A demo starts empty every time, in storage of its own, and never looks for a server. */
+  static async start(demo = false): Promise<AppState> {
+    const db = await Db.open(demo ? 'bigcal-demo' : undefined);
+    if (demo) await db.clear();
     const store = await Store.open(db);
-    const app = new AppState(db, store, new Board(store, await db.view()));
+    const app = new AppState(db, store, new Board(store, await db.view()), demo);
     store.announce = () => app.channel?.postMessage('changed');
     app.channel?.addEventListener('message', () => void store.idle().then(() => store.reload()));
     store.addEventListener('error', (e) => app.notify((e as CustomEvent<string>).detail));
@@ -34,7 +39,7 @@ export class AppState extends EventTarget {
     });
     app.board.addEventListener('view', () => void db.saveView(app.board.view));
     setInterval(() => app.board.tick(), 5000);
-    void app.connect();
+    if (!demo) void app.connect();
     return app;
   }
 

@@ -19,6 +19,8 @@ The plans shown are the built-in examples.
 You need Node 22.13 or newer.
 
 ```bash
+git clone https://github.com/artmsilva/bigcal
+cd bigcal
 npm install
 npm run build
 BIGCAL_PASSCODE="something only you know" npm start
@@ -28,11 +30,13 @@ Open `http://localhost:8377`, or this computer's address from another device at 
 
 ## Install it on Home Assistant
 
-1. In Home Assistant, go to **Settings → Apps → App store → ⋮ → Repositories** and add this repository's address. It must be public.
+1. In Home Assistant, go to **Settings → Apps → App store → ⋮ → Repositories** and add `https://github.com/artmsilva/bigcal`.
 2. Install **Bigcal**. The first install downloads about 100 MB.
 3. Follow [homeassistant/DOCS.md](homeassistant/DOCS.md), which also covers wall screens, TRMNL and backups.
 
-To release a change, describe it in [CHANGELOG.md](CHANGELOG.md), raise the version with `npm version patch --no-git-tag-version`, run `npm run package` so the files in `homeassistant` match, and push to `main`. GitHub then tests it, builds the image for ARM and Intel, and publishes it to `ghcr.io/artmsilva/bigcal`. Home Assistant offers the update once it next checks. Pushes that keep the version are only tested.
+## Release a change
+
+Describe it in [CHANGELOG.md](CHANGELOG.md), raise the version with `npm version patch --no-git-tag-version`, run `npm run package` so the files in `homeassistant` match, and push to `main`. GitHub then tests it, builds the image for ARM and Intel, and publishes it to `ghcr.io/artmsilva/bigcal`. Home Assistant offers the update once it next checks. Pushes that keep the version are only tested.
 
 ## Use it
 
@@ -74,6 +78,7 @@ npm run snapshot -- --data backup.json --view month --out trmnl.png --every 15m
 | `src/render` | The three levels of detail and the themes |
 | `src/interact`, `src/ui`, `src/command` | Dragging, Lit components, the command palette |
 | `src/store`, `src/sync` | Local storage, undo, `.ics`, syncing |
+| `site` | The website, demo and guide |
 | `server`, `homeassistant` | The home server and its packaging |
 
 A live Google or CalDAV connection would be another `SyncAdapter` (`src/sync/adapter.ts`).
@@ -84,10 +89,14 @@ A live Google or CalDAV connection would be another `SyncAdapter` (`src/sync/ada
 - Exported `.ics` files name timezones but do not define them. Google, Apple and Outlook recognise the names; stricter programs may not.
 - A backup file does not include attached files. Home Assistant's own backups do.
 
+## Website
+
+`site` holds the project's website. `npm run site` builds it into `dist-site`: the front page, which draws the real calendar as you scroll, a demo, and a guide made from this file and [homeassistant/DOCS.md](homeassistant/DOCS.md). Every push to `main` that passes its tests publishes it to GitHub Pages, once Pages is on with **GitHub Actions** as its source.
+
 ## Tests
 
 ```bash
-npm run typecheck && npm test && npm run build && npm run e2e
+npm run typecheck && npm test && npm run build && npm run site && npm run e2e
 ```
 
 `npm run perf` measures drawing speed with 10,000 blocks. `npm run screenshots` redraws the pictures above after a build.

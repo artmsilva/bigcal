@@ -178,7 +178,10 @@ export class Board extends EventTarget {
   }
   showMonth(day = this.focusDay, animate = true) {
     const c = fitRect(monthRect('grid', monthOfDay(day)), this.size, Math.min(28, this.size.w * 0.03), 1);
-    this.moveTo(c.zoom < MACRO_LIMIT ? zoomAt(c, this.size.w / 2, this.size.h / 2, MACRO_LIMIT) : c, animate);
+    if (c.zoom >= MACRO_LIMIT) return this.moveTo(c, animate);
+    // Too narrow for the whole month, as on a phone: keep its name and the start of the week in view.
+    const near = zoomAt(c, this.size.w / 2, this.size.h / 2, MACRO_LIMIT);
+    this.moveTo({ ...near, panX: 6 - monthRect('grid', monthOfDay(day)).x * near.zoom }, animate);
   }
   /** Zoom 100% where the view already is. */
   resetZoom() { this.moveTo(this.centered(this.focusDay, 1)); }

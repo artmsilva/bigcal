@@ -108,6 +108,9 @@ test('on a phone, a finger pans and a tap opens details', async ({ browser, page
   const p = await phone.newPage();
   const b = await new Board(p).open(home.url, false);
   await expect.poll(() => b.blocks()).toHaveLength(1);
+  // It opens on this month, with the first day of the week on screen.
+  const left = await p.evaluate(() => Math.min(...(globalThis as any).bigcal.el.viewport.scene.months.filter((m: any) => m.mi === (() => { const d = new Date((globalThis as any).bigcal.app.board.now.day * 864e5); return d.getUTCFullYear() * 12 + d.getUTCMonth(); })()).map((m: any) => m.x)));
+  expect(Math.round(left)).toBe(6);
   await b.show(DAY, 0.5);
   const id = await p.evaluate(() => [...(globalThis as any).bigcal.app.store.blocks.keys()][0]);
   const r = await b.rect(id);

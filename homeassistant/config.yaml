@@ -1,0 +1,29 @@
+name: Bigcal
+version: "0.1.0"
+slug: bigcal
+description: A zoomable wall calendar for the whole house, from the year down to the hour
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+# Everyone signed in to Home Assistant can open it from the sidebar, not only administrators.
+panel_admin: false
+panel_icon: mdi:calendar-month
+panel_title: Calendar
+ingress: true
+ingress_port: 8099
+ports:
+  8377/tcp: 8377
+ports_description:
+  8377/tcp: The calendar on your home network
+webui: http://[HOST]:[PORT:8377]/
+# Stops the app for the few seconds a backup takes, so the database is copied whole.
+backup: cold
+options:
+  passcode: ""
+  week_starts_on: monday
+schema:
+  passcode: password?
+  week_starts_on: list(monday|sunday)
+  timezone: str?

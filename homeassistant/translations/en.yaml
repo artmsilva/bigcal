@@ -1,0 +1,12 @@
+configuration:
+  passcode:
+    name: Passcode
+    description: Typed once on each phone or computer that may edit over the home network. Leave empty to make that address view-only. Changing it locks every device again.
+  week_starts_on:
+    name: Week starts on
+    description: Used for the e-ink images. Each browser has its own setting.
+  timezone:
+    name: Timezone
+    description: Used for the e-ink images, such as Europe/Lisbon. Leave empty to use Home Assistant's.
+network:
+  8377/tcp: The calendar on your home network

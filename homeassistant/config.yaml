@@ -1,5 +1,5 @@
 name: Bigcal
-version: "0.1.2"
+version: "0.1.3"
 slug: bigcal
 # Built and published by .github/workflows/release.yaml, tagged with the version above.
 image: ghcr.io/artmsilva/bigcal

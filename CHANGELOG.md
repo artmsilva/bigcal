@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed: a recent edit could be undone if the page closed, or the connection dropped, just after an earlier change to the same plan.
+- Secondary text in the light theme is darker and easier to read.
+- The app shares one design with its [website](https://artmsilva.github.io/bigcal/), so spacing has shifted slightly in places.
+- Bigcal now has the MIT license.
+
 ## 0.1.2
 
 - On phones, the whole week fits across the screen and the title no longer runs under the buttons.

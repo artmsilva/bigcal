@@ -27,6 +27,8 @@ export interface Mark { x: number; y: number; r: number; layerId: string }
 export interface Scene {
   size: Size;
   lod: Lod;
+  /** Laid out to fill a kiosk or snapshot. */
+  fixed?: boolean;
   years: { year: number; x: number; y: number; w: number; h: number }[];
   months: MonthBox[];
   rows: StripRow[];
@@ -97,6 +99,8 @@ export function buildScene(c: Camera, size: Size, env: Env, overscan = 0): Scene
 interface GridRow {
   first: DayIndex; from: DayIndex; to: DayIndex; box: Rect; cellW: number; micro: boolean;
   hints?: Map<string, number>; emit?: boolean;
+  /** Fixed screens read from a distance: larger lines, and no more all-day space than needed. */
+  fixed?: boolean;
 }
 
 export function gridRow(scene: Scene, env: Env, row: GridRow) {
@@ -105,10 +109,15 @@ export function gridRow(scene: Scene, env: Env, row: GridRow) {
   const end = Math.min(first + 7, row.to);
   const cellH = box.h;
   const headH = micro ? 24 : clamp(cellH * 0.2, 12, 24);
-  const laneH = micro ? 20 : clamp(cellH * 0.13, 12, 20);
-  const cap = micro
+  const laneH = micro ? 20 : row.fixed ? clamp(cellH * 0.19, 14, 34) : clamp(cellH * 0.13, 12, 20);
+  let cap = micro
     ? clamp(Math.floor((cellH * 0.36 - headH) / laneH), 1, 5)
     : Math.max(0, Math.floor((cellH - headH - 1) / laneH));
+
+  if (micro && row.fixed) {
+    const bands = rowOccs(env, start, end).filter(isBand).map((o) => ({ key: o.key, start: Math.max(o.start, start), end: Math.min(o.end, end) }));
+    cap = Math.min(cap, Math.max(1, packLanes(bands).lanes));
+  }
 
   const key = `g${first}|${start}|${end}|${cap}|${micro ? 1 : 0}`;
   let pack = env.packs.get(key);
@@ -204,16 +213,16 @@ function hourItems(scene: Scene, env: Env, start: DayIndex, end: DayIndex, x: (d
   }
 }
 
-export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labelW: number) {
+export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labelW: number, fixed = false) {
   const first = monthStart(mi);
   const end = first + daysInMonth(mi);
   const dayW = (box.w - labelW) / STRIP_COLS;
   const x0 = box.x + labelW + leadingBlanks(mi, env.weekStart) * dayW;
   const x = (d: DayIndex) => x0 + (d - first) * dayW;
-  const headH = dayW >= 13 && box.h >= 34 ? 13 : 0;
-  const markH = box.h >= 26 ? 5 : 0;
-  const avail = box.h - headH - markH - 2;
+  const headH = dayW >= 13 && box.h >= 34 ? (fixed && box.h < 44 ? 11 : 13) : 0;
   const occs = rowOccs(env, first, end);
+  const markH = box.h >= (fixed ? 44 : 26) ? 5 : 0;
+  const avail = box.h - headH - markH - 2;
 
   const frameBands = occs.some((o) => o.frame);
   const groups = [...(frameBands ? [''] : []), ...env.layers.map((l) => l.id)].map((layerId) => {
@@ -225,13 +234,14 @@ export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labe
       env.packs.set(key, (pack = { occs: mine, spans, packed: packLanes(spans) }));
     }
     return { layerId, pack, lanes: Math.max(1, pack.packed.lanes) };
-  });
+    // In the app an empty lane is somewhere to drop things. On a fixed screen it is wasted space.
+  }).filter((g) => !fixed || g.pack.occs.length);
 
   // Show everything while lanes stay visible; only then start hiding, taking from the busiest layer.
   const minLane = box.h < 40 ? 1.5 : 4;
   let total = groups.reduce((n, g) => n + g.lanes, 0);
   while (total * minLane > avail) {
-    const busiest = groups.reduce((a, b) => (b.lanes > a.lanes ? b : a), groups[0]);
+    const busiest = groups.reduce((a, b) => (b.lanes > a.lanes ? b : a));
     if (!busiest || busiest.lanes <= 1) break;
     busiest.lanes--;
     total--;
@@ -312,15 +322,20 @@ export type FixedView = 'year' | 'month' | 'week';
 
 /** Layouts that fill a fixed screen exactly, for the kiosk and snapshots. */
 export function fixedScene(view: FixedView, day: DayIndex, size: Size, env: Env): Scene {
+  return { ...layoutFixed(view, day, size, env), fixed: true };
+}
+
+function layoutFixed(view: FixedView, day: DayIndex, size: Size, env: Env): Scene {
   const pad = Math.round(Math.min(size.w, size.h) * 0.02);
   const head = Math.round(clamp(size.h * 0.1, 40, 130));
   const w = size.w - pad * 2;
   if (view === 'year') {
     const scene = emptyScene(size, 'macro');
     const year = Math.floor(monthOfDay(day) / 12);
-    scene.years.push({ year, x: pad, y: 0, w, h: head });
-    const h = (size.h - head - pad) / 12;
-    for (let m = 0; m < 12; m++) stripRow(scene, env, year * 12 + m, { x: pad, y: head + m * h, w, h }, clamp(w * 0.055, 40, 110));
+    const top = Math.round(clamp(size.h * 0.065, 28, 90));
+    scene.years.push({ year, x: pad, y: 0, w, h: top });
+    const h = (size.h - top - pad / 2) / 12;
+    for (let m = 0; m < 12; m++) stripRow(scene, env, year * 12 + m, { x: pad, y: top + m * h, w, h }, clamp(w * 0.055, 40, 110), true);
     return scene;
   }
   const scene = emptyScene(size, view === 'week' ? 'micro' : 'mid');
@@ -328,7 +343,7 @@ export function fixedScene(view: FixedView, day: DayIndex, size: Size, env: Env)
   scene.months.push({ mi, x: pad, y: 0, w, h: size.h - pad, headH: head });
   if (view === 'week') {
     const first = weekStartOf(day, env.weekStart);
-    gridRow(scene, env, { first, from: first, to: first + 7, box: { x: pad, y: head, w, h: size.h - head - pad }, cellW: w / 7, micro: true });
+    gridRow(scene, env, { first, from: first, to: first + 7, box: { x: pad, y: head, w, h: size.h - head - pad }, cellW: w / 7, micro: true, fixed: true });
     return scene;
   }
   const first = monthStart(mi) - leadingBlanks(mi, env.weekStart);
@@ -336,7 +351,7 @@ export function fixedScene(view: FixedView, day: DayIndex, size: Size, env: Env)
   const h = (size.h - head - pad) / weeks;
   const hints = new Map<string, number>();
   for (let r = 0; r < weeks; r++) {
-    gridRow(scene, env, { first: first + r * 7, from: monthStart(mi), to: monthStart(mi + 1), box: { x: pad, y: head + r * h, w, h }, cellW: w / 7, micro: false, hints });
+    gridRow(scene, env, { first: first + r * 7, from: monthStart(mi), to: monthStart(mi + 1), box: { x: pad, y: head + r * h, w, h }, cellW: w / 7, micro: false, hints, fixed: true });
   }
   return scene;
 }

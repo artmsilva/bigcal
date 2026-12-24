@@ -20,7 +20,8 @@ export function drawMacro(ctx: Ctx, scene: Scene, o: DrawOptions) {
     hline(ctx, days.x, row.y, days.w, theme.strongRule);
     if (row.h > 30 && theme.name !== 'eink') for (const l of row.lanes.slice(1)) hline(ctx, days.x, l.y - 1, days.w, theme.rule);
 
-    const size = Math.min(row.h * 0.5, row.labelW / 4.4);
+    // On a phone the names would shrink to nothing, so they stop at the smallest readable size.
+    const size = Math.max(Math.min(row.h * 0.5, row.labelW / 4.4), row.labelW >= 18 && row.h >= 12 ? 10 : 0);
     if (size >= 6) {
       const name = MONTHS[mod(row.mi, 12)];
       const past = first + n <= o.today;

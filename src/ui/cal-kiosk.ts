@@ -42,8 +42,9 @@ export class CalKiosk extends LitElement {
 
   override firstUpdated() {
     new ResizeObserver(() => this.paint(true)).observe(this);
-    document.fonts.addEventListener('loadingdone', () => { clearTextCache(); this.paint(true); });
-    for (const f of ['600 14px "Barlow Condensed"', '700 14px "Barlow Condensed"', '500 14px "Barlow Condensed"', '500 14px Barlow', '600 14px Barlow']) void document.fonts.load(f);
+    const fontsReady = () => { clearTextCache(); this.paint(true); };
+    document.fonts.addEventListener('loadingdone', fontsReady);
+    for (const f of ['600 14px "Barlow Condensed"', '700 14px "Barlow Condensed"', '500 14px "Barlow Condensed"', '500 14px Barlow', '600 14px Barlow']) document.fonts.load(f).then(fontsReady, () => {});
     setInterval(() => this.paint(), 5000);
     void this.start();
     if (this.query_.get('awake') !== '0') this.stayAwake();

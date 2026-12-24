@@ -20,6 +20,8 @@ import { isTyping } from './cal-viewport';
 import './cal-viewport';
 import { controls } from './styles';
 
+/** Fingers pan the board, so phones and tablets add plans by typing. */
+const touch = matchMedia('(pointer: coarse)');
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 
 @customElement('cal-app')
@@ -30,7 +32,7 @@ export class CalApp extends LitElement {
     main { position: relative; min-width: 0; }
     cal-viewport { position: absolute; inset: 0; }
     aside { background: var(--sheet); border-left: 1px solid var(--strong-rule); overflow: auto; }
-    .toast { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 7px 8px 7px 16px; max-width: calc(100% - 24px); z-index: 3; }
+    .toast { position: absolute; width: max-content; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 7px 8px 7px 16px; max-width: calc(100% - 24px); z-index: 3; }
     .toast button { color: inherit; font-weight: 600; text-decoration: underline; }
     .toast button:hover { background: none; }
     .menu { position: absolute; z-index: 2; background: var(--sheet); border-radius: 6px; box-shadow: 0 0 0 1px var(--strong-rule), 0 10px 30px rgb(8 20 30 / 0.3); padding: 6px; width: 300px; max-height: 320px; overflow: auto; }
@@ -39,10 +41,13 @@ export class CalApp extends LitElement {
     .menu span:last-child { overflow: hidden; text-overflow: ellipsis; }
     .empty { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--sheet); border-radius: 8px; box-shadow: 0 0 0 1px var(--strong-rule), 0 14px 40px rgb(8 20 30 / 0.22); padding: 24px 26px; width: min(440px, calc(100% - 32px)); }
     .empty p { margin: 8px 0 18px; }
+    .empty .row { flex-wrap: wrap; }
     @media (max-width: 720px) {
       :host { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
       aside { grid-row: 3; max-height: 55dvh; border-left: 0; border-top: 1px solid var(--strong-rule); }
       aside > * { width: 100%; }
+      .empty { padding: 16px 18px; bottom: 12px; }
+      .empty p { margin: 6px 0 12px; }
     }
   `];
   @property({ attribute: false }) app!: AppState;
@@ -95,7 +100,7 @@ export class CalApp extends LitElement {
         <cal-viewport .app=${app} .theme=${this.theme} @pointerdown=${() => { if (!this.dismissed) this.dismissed = true; }}></cal-viewport>
         ${empty ? html`<section class="empty">
           <h2>Your year is clear</h2>
-          <p>Drag across days to block them out, or press ${MOD}K and type something like "Lisbon trip 12-19 Mar #travel".</p>
+          <p>${touch.matches ? 'Choose Add a plan' : `Drag across days to block them out, or press ${MOD}K`} and type something like "Lisbon trip 12-19 Mar #travel".</p>
           <div class="row"><button class="main" @click=${() => { this.dismissed = true; this.palette.show(); }}>Add a plan</button>
             <button class="edge" @click=${() => this.command('sample')}>Try example plans</button><button @click=${() => (this.dismissed = true)}>Close</button></div>
         </section>` : nothing}
@@ -144,7 +149,7 @@ export class CalApp extends LitElement {
     const stamp = new Date().toISOString().slice(0, 10);
     return [
       { id: 'palette', label: 'Add or find', key: `${MOD}K`, run: () => this.palette.show() },
-      { id: 'today', label: 'Go to today', key: 'T', run: () => (board.layout === 'strips' ? board.showYear(board.now.day) : board.goTo(board.now.day, board.camera.zoom)) },
+      { id: 'today', label: 'Go to today', key: 'T', run: () => board.showToday() },
       { id: 'year', label: 'Year view', words: 'zoom out strips', key: '1', run: () => board.showYear() },
       { id: 'month', label: 'Month view', key: '2', run: () => board.showMonth() },
       { id: 'hours', label: 'Hours view', words: 'day week zoom in', key: '3', run: () => board.showHours() },

@@ -37,7 +37,7 @@ export function drawYears(ctx: Ctx, scene: Scene, o: DrawOptions) {
 
 export function drawMonthHead(ctx: Ctx, m: { mi: number; x: number; y: number; w: number; headH: number }, o: DrawOptions, showYear: boolean, weekdays = true) {
   const size = m.headH * 0.66;
-  const weekdayH = weekdays && m.w / 7 > 34 ? Math.min(18, m.headH * 0.3) : 0;
+  const weekdayH = weekdays && m.w / 7 > 34 ? Math.min(18, Math.max(11, m.headH * 0.3)) : 0;
   const base = m.y + m.headH - weekdayH - m.headH * 0.1;
   const name = MONTHS[mod(m.mi, 12)];
   label(ctx, name, m.x, base, { font: display(size, 700), color: o.theme.ink });
@@ -46,8 +46,8 @@ export function drawMonthHead(ctx: Ctx, m: { mi: number; x: number; y: number; w
   const cw = m.w / 7;
   for (let i = 0; i < 7; i++) {
     const wd = (o.weekStart + i) % 7;
-    label(ctx, WEEKDAYS[wd].slice(0, cw > 120 ? 9 : 3), m.x + i * cw + 4, m.y + m.headH - 4, {
-      font: body(Math.min(14, weekdayH * 0.75), 600), color: o.theme.soft, width: cw - 6,
+    label(ctx, WEEKDAYS[wd].slice(0, cw > 120 ? 9 : 3), m.x + i * cw + 4, m.y + m.headH - (weekdayH < 13 ? 2.5 : 4), {
+      font: body(Math.min(14, Math.max(9.5, weekdayH * 0.75)), 600), color: o.theme.soft, width: cw - 6,
     });
   }
 }

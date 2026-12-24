@@ -148,3 +148,40 @@ test('installs as an app, and refuses IPv6 outright so browsers switch to IPv4',
   // The code differs on machines without IPv6. What matters is that nothing accepts the connection.
   expect(code).not.toBe('connected');
 });
+
+for (const [width, height] of [[320, 568], [393, 730], [740, 360], [768, 1024]]) {
+  test(`fits a ${width} by ${height} touch screen`, async ({ browser, home }) => {
+    const phone = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const p = await phone.newPage();
+    await new Board(p).open(home.url);
+    await expect(p.getByText('Choose Add a plan')).toBeVisible();
+    const buttons = await p.evaluate(() => {
+      const root = document.querySelector('cal-app')!.shadowRoot!;
+      const bar = root.querySelector('cal-toolbar')!.shadowRoot!;
+      return [...bar.querySelectorAll('h1, button'), ...root.querySelectorAll('.empty button')]
+        .map((e) => { const r = e.getBoundingClientRect(); return { name: e.textContent!.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom, cut: e.tagName === 'H1' && e.scrollWidth > e.clientWidth }; })
+        .filter((r) => r.r > r.l);
+    });
+    for (const n of ['Today', 'Year', 'Month', 'Hours', 'Layers', 'Close']) expect(buttons.map((b) => b.name)).toContain(n);
+    for (const a of buttons) {
+      expect(a.l, a.name).toBeGreaterThanOrEqual(0);
+      expect(a.r, a.name).toBeLessThanOrEqual(width);
+      expect(a.cut, a.name).toBe(false);
+      for (const b of buttons) if (a !== b) expect(a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5, `${a.name} over ${b.name}`).toBe(false);
+    }
+    // Month and Today both leave whole weeks on screen.
+    for (const name of ['Month', 'Today']) {
+      await p.getByRole('button', { name, exact: true }).click();
+      await p.waitForTimeout(500);
+      const m = await p.evaluate(() => {
+        const { app, el } = (globalThis as any).bigcal;
+        const d = new Date(app.board.now.day * 864e5);
+        const m = el.viewport.scene.months.find((m: any) => m.mi === d.getUTCFullYear() * 12 + d.getUTCMonth());
+        return { l: m.x, r: m.x + 1680 * app.board.camera.zoom };
+      });
+      expect(m.l).toBeGreaterThanOrEqual(0);
+      expect(m.r).toBeLessThanOrEqual(width);
+    }
+    await phone.close();
+  });
+}

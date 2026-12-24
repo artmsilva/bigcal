@@ -2,7 +2,7 @@ import { daysInMonth, MIN_PER_DAY, mod, monthOfDay, monthStart, weekStartOf, wee
 import { layoutFor, lodFor, type Lod } from '../core/lod';
 import { clamp, toScreen, visibleWorld, type Camera, type Rect, type Size } from '../core/viewport';
 import type { DayIndex, Frame, Layer } from '../core/types';
-import { CELL_H, CELL_W, leadingBlanks, MONTH_HEAD, monthRect, monthsIn, STRIP_COLS, STRIP_LABEL, YEAR_HEAD, YEAR_W, yearAt, yearTop } from './geometry';
+import { CELL_H, CELL_W, leadingBlanks, macroLimit, MONTH_HEAD, monthRect, monthsIn, STRIP_COLS, STRIP_LABEL, YEAR_HEAD, YEAR_W, yearAt, yearTop } from './geometry';
 import { isBand, type Occ, type OccIndex } from './occurrences';
 import { packColumns, packLanes, packLimited, type Packed, type Span } from './pack';
 
@@ -62,8 +62,8 @@ const priorityOf = (o: Occ) => (o.frame ? 2 : o.recurring ? 0 : 1);
 
 /** Everything on screen for a camera, in screen pixels. `overscan` is in screens per side. */
 export function buildScene(c: Camera, size: Size, env: Env, overscan = 0): Scene {
-  const lod = lodFor(c.zoom);
-  const kind = layoutFor(c.zoom);
+  const lod = lodFor(c.zoom, macroLimit(size));
+  const kind = layoutFor(c.zoom, macroLimit(size));
   const scene = emptyScene(size, lod);
   const view = visibleWorld(c, size, overscan);
   const margin = { x: size.w * overscan, y: size.h * overscan };

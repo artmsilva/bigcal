@@ -22,6 +22,8 @@ export const controls = css`
   input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); margin: 0; flex: none; }
   label.field { display: grid; gap: 3px; font-size: 13.5px; color: var(--soft); }
   label.field > * { color: var(--ink); font-size: 15px; }
+  /* iPhones zoom the whole page into any field with smaller text. */
+  @media (pointer: coarse) { input, select, textarea, label.field > * { font-size: 16px !important; } }
   .row { display: flex; gap: 8px; align-items: center; }
   .grow { flex: 1; min-width: 0; }
   .soft { color: var(--soft); }

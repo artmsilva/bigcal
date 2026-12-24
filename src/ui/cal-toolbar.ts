@@ -24,7 +24,26 @@ export class CalToolbar extends LitElement {
     .status { font-size: 14px; color: var(--soft); }
     .status.off { color: var(--now); }
     kbd { font: inherit; color: var(--soft); margin-left: 6px; }
-    @media (max-width: 720px) { :host { gap: 0; padding: 4px 8px; } h1 { font-size: 22px; min-width: 0; margin-right: 6px; } .wide { display: none; } button { padding: 9px 8px; } }
+    .break { display: none; }
+    @media (max-width: 860px) {
+      :host { gap: 0; padding: 4px 8px; }
+      h1 { font-size: 22px; min-width: 0; margin-right: 6px; }
+      .wide { display: none; }
+      button { padding: 9px 8px; }
+    }
+    /* A phone on its side has no height to spare, so it keeps one row. Everything else narrow gets two. */
+    @media (max-width: 860px) and (min-width: 640px) and (max-height: 480px) { .roomy { display: none; } }
+    @media (max-width: 639px), (max-width: 860px) and (min-height: 481px) {
+      :host { flex-wrap: wrap; }
+      h1 { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; line-height: 1.2; }
+      .status { order: 1; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+      .main { order: 2; }
+      .break { display: block; order: 3; flex-basis: 100%; }
+      .view { order: 4; }
+      .gap, .roomy { order: 5; }
+      .layers { order: 6; }
+    }
+    @media (max-width: 480px) { .roomy { display: none; } }
   `];
   @property({ attribute: false }) app!: AppState;
   private refresh = () => this.requestUpdate();
@@ -52,17 +71,17 @@ export class CalToolbar extends LitElement {
     const viewer = !board.canEdit && where !== 'device';
     return html`
       <h1 aria-live="polite">${board.context}</h1>
-      <button @click=${this.run('today')}>Today</button>
-      <button class="wide" @click=${this.run('year')} title="1">Year</button>
-      <button class="wide" @click=${this.run('month')} title="2">Month</button>
-      <button class="wide" @click=${this.run('hours')} title="3">Hours</button>
+      <button class="view" @click=${this.run('today')}>Today</button>
+      <button class="view" @click=${this.run('year')} title="1">Year</button>
+      <button class="view" @click=${this.run('month')} title="2">Month</button>
+      <button class="view" @click=${this.run('hours')} title="3">Hours</button>
       <button class="wide soft" @click=${this.run('reset-zoom')} title="Set zoom to 100% (0)">${Math.round(board.camera.zoom * 100)}%</button>
-      <span class="gap"></span>
+      <span class="gap"></span><span class="break"></span>
       ${board.canEdit ? html`
-        <button class="wide" ?disabled=${!store.undoLabel} title=${store.undoLabel ? `Undo: ${store.undoLabel}` : 'Nothing to undo'} @click=${this.run('undo')}>Undo</button>
-        <button class="wide" ?disabled=${!store.redoLabel} title=${store.redoLabel ? `Redo: ${store.redoLabel}` : 'Nothing to redo'} @click=${this.run('redo')}>Redo</button>` : nothing}
+        <button class="roomy" ?disabled=${!store.undoLabel} title=${store.undoLabel ? `Undo: ${store.undoLabel}` : 'Nothing to undo'} @click=${this.run('undo')}>Undo</button>
+        <button class="roomy" ?disabled=${!store.redoLabel} title=${store.redoLabel ? `Redo: ${store.redoLabel}` : 'Nothing to redo'} @click=${this.run('redo')}>Redo</button>` : nothing}
       <button class="status ${where === 'offline' ? 'off' : ''}" title=${title} @click=${this.run('access')}>${viewer ? (where === 'offline' ? 'Offline, view only' : 'View only') : text}</button>
-      <button @click=${this.run('layers')}>Layers</button>
+      <button class="layers" @click=${this.run('layers')}>Layers</button>
       <button class="main" @click=${this.run('palette')}>${board.canEdit ? 'Add or find' : 'Find'}<kbd class="wide" style="color: inherit; opacity: .7">${MOD}K</kbd></button>`;
   }
 }

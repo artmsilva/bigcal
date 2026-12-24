@@ -75,7 +75,8 @@ export class CalViewport extends LitElement {
     board.addEventListener('camera', this.repaint);
     board.addEventListener('before-layout', this.crossFade);
     document.fonts.addEventListener('loadingdone', this.fontsReady);
-    for (const f of ['600 14px "Barlow Condensed"', '700 14px "Barlow Condensed"', '500 14px "Barlow Condensed"', '500 14px Barlow']) void document.fonts.load(f);
+    // Not every browser reports "loadingdone" for fonts asked for this way, so each load also repaints when it ends.
+    for (const f of ['600 14px "Barlow Condensed"', '700 14px "Barlow Condensed"', '500 14px "Barlow Condensed"', '500 14px Barlow']) document.fonts.load(f).then(this.fontsReady, () => {});
     this.addEventListener('pointerdown', this.down);
     this.addEventListener('pointermove', this.move);
     this.addEventListener('pointerup', this.up);

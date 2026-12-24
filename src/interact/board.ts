@@ -2,7 +2,7 @@ import { monthOfDay, mod, MONTHS, civilFromDay, systemZone, utcToLocal } from '.
 import { layoutFor, MACRO_LIMIT, type LayoutKind } from '../core/lod';
 import { cameraAt, clamp, clampZoom, toWorld, zoomAt, type Camera, type Size } from '../core/viewport';
 import type { Block, DayIndex, Frame, Layer } from '../core/types';
-import { anchorAt, anchorPoint, CELL_H, CELL_W, dayRect, fitRect, monthRect, switchLayout, YEAR_PITCH, YEAR_W, yearAt, yearRect } from '../layout/geometry';
+import { anchorAt, anchorPoint, CELL_H, CELL_W, dayRect, fitRect, macroLimit, MONTH_W, monthRect, PHONE_MARGIN, switchLayout, YEAR_PITCH, YEAR_W, yearAt, yearRect } from '../layout/geometry';
 import { OccIndex } from '../layout/occurrences';
 import type { Env } from '../layout/scene';
 import type { ViewState } from '../store/db';
@@ -10,6 +10,7 @@ import type { Store } from '../store/store';
 
 export const DEFAULT_VIEW: ViewState = { id: 'main', panX: 0, panY: 0, zoom: 0, hiddenLayers: [], tz: null, weekStart: 1, theme: 'auto' };
 const YEAR_ZOOM_CAP = 0.24;
+const PHONE = 600;
 
 /**
  * What the board is looking at. Knows nothing of the DOM beyond timers.
@@ -40,7 +41,9 @@ export class Board extends EventTarget {
   }
 
   get tz() { return this.view.tz ?? systemZone(); }
-  get layout(): LayoutKind { return layoutFor(this.camera.zoom); }
+  get layout(): LayoutKind { return this.layoutAt(this.camera.zoom); }
+  private get limit() { return macroLimit(this.size); }
+  private layoutAt = (zoom: number) => layoutFor(zoom, this.limit);
   isVisible = (layerId: string) => !this.view.hiddenLayers.includes(layerId);
 
   /** Refreshes the clock. Called every few seconds so a board left open for days keeps up. */
@@ -83,8 +86,10 @@ export class Board extends EventTarget {
     this.size = size;
     if (!this.ready) {
       this.ready = true;
-      if (this.view.zoom) this.camera = { panX: this.view.panX, panY: this.view.panY, zoom: this.view.zoom };
-      else if (size.w < 600) this.showMonth(this.now.day, false);
+      // Before 0.1.2 phones opened at exactly this zoom, with Sunday cut off. Do not bring that view back.
+      const cropped = this.view.zoom === MACRO_LIMIT && this.limit < MACRO_LIMIT;
+      if (this.view.zoom && !cropped) this.camera = { panX: this.view.panX, panY: this.view.panY, zoom: this.view.zoom };
+      else if (size.w < PHONE) this.showMonth(this.now.day, false);
       else this.showYear(this.now.day, false);
     } else {
       const p = anchorPoint(this.layout, center, this.view.weekStart);
@@ -102,7 +107,7 @@ export class Board extends EventTarget {
   /** Names what is on screen, from the year down to the month. */
   get context(): string {
     const { zoom } = this.camera;
-    if (zoom < MACRO_LIMIT) return String(yearAt(toWorld(this.camera, 0, this.size.h / 2).y));
+    if (zoom < this.limit) return String(yearAt(toWorld(this.camera, 0, this.size.h / 2).y));
     const c = civilFromDay(this.centerDay);
     return `${MONTHS[c.m - 1]} ${c.y}`;
   }
@@ -129,12 +134,12 @@ export class Board extends EventTarget {
 
   private applyZoom(zoom: number, sx: number, sy: number) {
     const from = this.layout;
-    const to = layoutFor(zoom);
+    const to = this.layoutAt(zoom);
     let c = this.camera;
     if (from !== to) {
       this.fire('before-layout');
       // Switch at the boundary itself, so the date under the cursor stays exactly where it is.
-      c = switchLayout(zoomAt(c, sx, sy, MACRO_LIMIT), from, to, sx, sy, this.view.weekStart);
+      c = switchLayout(zoomAt(c, sx, sy, this.limit), from, to, sx, sy, this.view.weekStart);
     }
     this.setCamera(zoomAt(c, sx, sy, zoom));
   }
@@ -142,7 +147,7 @@ export class Board extends EventTarget {
   /** Glides within a layout. Between layouts it cuts, and the viewport cross-fades. */
   private moveTo(target: Camera, animate = true) {
     this.stopMoving();
-    if (layoutFor(target.zoom) !== this.layout) {
+    if (this.layoutAt(target.zoom) !== this.layout) {
       this.fire('before-layout');
       return this.setCamera(target);
     }
@@ -178,10 +183,17 @@ export class Board extends EventTarget {
   }
   showMonth(day = this.focusDay, animate = true) {
     const c = fitRect(monthRect('grid', monthOfDay(day)), this.size, Math.min(28, this.size.w * 0.03), 1);
-    if (c.zoom >= MACRO_LIMIT) return this.moveTo(c, animate);
-    // Too narrow for the whole month, as on a phone: keep its name and the start of the week in view.
-    const near = zoomAt(c, this.size.w / 2, this.size.h / 2, MACRO_LIMIT);
-    this.moveTo({ ...near, panX: 6 - monthRect('grid', monthOfDay(day)).x * near.zoom }, animate);
+    if (c.zoom >= this.limit) return this.moveTo(c, animate);
+    // A phone shows the month edge to edge. On anything narrower still, keep the start of the week in view.
+    const near = zoomAt(c, this.size.w / 2, this.size.h / 2, this.limit);
+    const left = Math.max(PHONE_MARGIN, (this.size.w - MONTH_W * near.zoom) / 2);
+    this.moveTo({ ...near, panX: left - monthRect('grid', monthOfDay(day)).x * near.zoom }, animate);
+  }
+  showToday() {
+    if (this.layout === 'strips') this.showYear(this.now.day);
+    // Centring today on a phone would cut the week off at both sides.
+    else if (this.size.w < PHONE && this.camera.zoom <= MACRO_LIMIT) this.showMonth(this.now.day);
+    else this.goTo(this.now.day, this.camera.zoom);
   }
   /** Zoom 100% where the view already is. */
   resetZoom() { this.moveTo(this.centered(this.focusDay, 1)); }
@@ -196,10 +208,10 @@ export class Board extends EventTarget {
     const b = dayRect('grid', f.endDay - 1, this.view.weekStart);
     const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
     const c = fitRect({ x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }, this.size, 60, 1);
-    this.moveTo(c.zoom < MACRO_LIMIT ? this.centered(f.startDay, MACRO_LIMIT) : c);
+    this.moveTo(c.zoom < this.limit ? this.centered(f.startDay, this.limit) : c);
   }
   private centered(day: DayIndex, zoom: number): Camera {
-    const p = anchorPoint(layoutFor(zoom), { day, fx: 0.5, fy: 0.5 }, this.view.weekStart);
+    const p = anchorPoint(this.layoutAt(zoom), { day, fx: 0.5, fy: 0.5 }, this.view.weekStart);
     return cameraAt(p.x, p.y, this.size.w / 2, this.size.h / 2, zoom);
   }
   /** Pans just enough to bring a day into view. */

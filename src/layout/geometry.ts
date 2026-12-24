@@ -1,5 +1,5 @@
 import { civilFromDay, daysInMonth, mod, monthIndex, monthOfDay, monthStart, weekday, type MonthIndex } from '../core/dates';
-import type { LayoutKind } from '../core/lod';
+import { MACRO_LIMIT, type LayoutKind } from '../core/lod';
 import { cameraAt, clamp, toWorld, type Camera, type Rect, type Size } from '../core/viewport';
 import type { DayIndex } from '../core/types';
 
@@ -23,6 +23,13 @@ export const STRIP_COLS = 37;
 export const STRIP_LABEL = 440;
 export const STRIP_H = YEAR_H / 12;
 export const STRIP_DAY_W = (YEAR_W - STRIP_LABEL) / STRIP_COLS;
+
+export const PHONE_MARGIN = 6;
+/**
+ * The zoom where strips become month grids. On a phone it drops until a whole week fits across.
+ * The shorter side decides, so turning the phone does not swap the layout.
+ */
+export const macroLimit = (s: Size) => clamp((Math.min(s.w, s.h) - PHONE_MARGIN * 2) / MONTH_W, 0.15, MACRO_LIMIT);
 
 export const yearTop = (y: number) => (y - EPOCH_YEAR) * YEAR_PITCH;
 export const yearAt = (wy: number) => EPOCH_YEAR + Math.floor(wy / YEAR_PITCH);

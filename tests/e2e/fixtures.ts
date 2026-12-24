@@ -83,7 +83,7 @@ export class Board {
       await this.page.getByRole('button', { name: 'View only' }).click();
       await this.page.getByLabel('Passcode').fill(PASSCODE);
       await this.page.getByRole('button', { name: 'Unlock editing' }).click();
-      await expect(this.page.getByRole('button', { name: 'Undo' }).first()).toBeAttached();
+      await expect(this.page.getByRole('button', { name: 'Add or find' })).toBeVisible();
     }
     return this;
   }

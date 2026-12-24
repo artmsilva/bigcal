@@ -21,4 +21,4 @@ writeFileSync(config, readFileSync(config, 'utf8').replace(/^version: .*$/m, `ve
 const icon = createCanvas(128, 128);
 icon.getContext('2d').drawImage(await loadImage('public/icon.svg'), 0, 0, 128, 128);
 writeFileSync('homeassistant/icon.png', icon.toBuffer('image/png'));
-console.log(`Packaged ${version}. Commit homeassistant/ to publish it.`);
+console.log(`Packaged ${version}. To publish it, commit homeassistant/ and use git add -f for homeassistant/app.`);

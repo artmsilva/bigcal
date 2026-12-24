@@ -5,3 +5,6 @@ test-results
 playwright-report
 data
 *.sqlite*
+.env*
+# Made by "npm run package".
+homeassistant/app

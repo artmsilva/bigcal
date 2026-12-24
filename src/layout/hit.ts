@@ -18,10 +18,10 @@ const inside = (r: Rect, x: number, y: number, pad = 0) =>
 
 export function hitTest(scene: Scene, x: number, y: number): Hit {
   for (const badge of scene.badges) if (inside(badge, x, y)) return { type: 'badge', badge };
-  for (let i = scene.items.length - 1; i >= 0; i--) {
+  // An exact hit wins. Failing that, a near miss still counts, so edges are easy to catch.
+  for (const pad of [0, 3]) for (let i = scene.items.length - 1; i >= 0; i--) {
     const item = scene.items[i];
-    if (!inside(item, x, y, item.w < 8 ? 2 : 0)) continue;
-    return { type: 'item', item, edge: edgeAt(item, x, y) };
+    if (inside(item, x, y, pad)) return { type: 'item', item, edge: edgeAt(item, x, y) };
   }
   for (const t of scene.tints) if (t.tab && inside(t.tab, x, y)) return { type: 'frame', frame: t.frame };
   const spot = spotAt(scene, x, y);

@@ -7,22 +7,23 @@ export interface Theme {
   /** Today is swiped with a highlighter pen. */
   marker: string; markerInk: string;
   now: string;
-  pastAlpha: number;
+  /** How much colour is left in what is over. */
+  pastMix: number;
 }
 
 export const THEMES: Record<Theme['name'], Theme> = {
   light: {
     name: 'light', board: '#dfe6ea', sheet: '#fafcfc', weekend: '#edf2f4', rule: '#d3dce1', strongRule: '#9fb0ba',
-    ink: '#14242f', soft: '#566b78', marker: '#ffe14d', markerInk: '#14242f', now: '#d3273e', pastAlpha: 0.5,
+    ink: '#14242f', soft: '#566b78', marker: '#ffe14d', markerInk: '#14242f', now: '#d3273e', pastMix: 0.38,
   },
   dark: {
     name: 'dark', board: '#0d1820', sheet: '#162630', weekend: '#112029', rule: '#263b48', strongRule: '#47606f',
-    ink: '#e6eef2', soft: '#93a9b6', marker: '#ffe14d', markerInk: '#14242f', now: '#ff6b7c', pastAlpha: 0.5,
+    ink: '#e6eef2', soft: '#93a9b6', marker: '#ffe14d', markerInk: '#14242f', now: '#ff6b7c', pastMix: 0.38,
   },
   // Pure black and white, so nothing depends on how a panel dithers grey.
   eink: {
     name: 'eink', board: '#ffffff', sheet: '#ffffff', weekend: '#ffffff', rule: '#000000', strongRule: '#000000',
-    ink: '#000000', soft: '#000000', marker: '#000000', markerInk: '#ffffff', now: '#000000', pastAlpha: 1,
+    ink: '#000000', soft: '#000000', marker: '#000000', markerInk: '#ffffff', now: '#000000', pastMix: 1,
   },
 };
 

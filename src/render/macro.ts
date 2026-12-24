@@ -14,7 +14,7 @@ export function drawMacro(ctx: Ctx, scene: Scene, o: DrawOptions) {
     box(ctx, days, theme.sheet);
     for (let i = 0; i < n; i++) {
       if (isWeekend(first + i)) box(ctx, { x: row.x0 + i * row.dayW, y: row.y, w: row.dayW, h: row.h }, theme.weekend);
-      if (row.dayW > 9 && theme.name !== 'eink') vline(ctx, row.x0 + i * row.dayW, row.y, row.h, theme.rule);
+      if (row.dayW > 12 && theme.name !== 'eink') vline(ctx, row.x0 + i * row.dayW, row.y, row.h, theme.rule);
     }
     if (o.today >= first && o.today < first + n && theme.name !== 'eink') swipe(ctx, { x: row.x0 + (o.today - first) * row.dayW, y: row.y, w: row.dayW, h: row.h }, theme);
     hline(ctx, days.x, row.y, days.w, theme.strongRule);

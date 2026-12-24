@@ -84,6 +84,7 @@ export class Board extends EventTarget {
     if (!this.ready) {
       this.ready = true;
       if (this.view.zoom) this.camera = { panX: this.view.panX, panY: this.view.panY, zoom: this.view.zoom };
+      else if (size.w < 600) this.showMonth(this.now.day, false);
       else this.showYear(this.now.day, false);
     } else {
       const p = anchorPoint(this.layout, center, this.view.weekStart);
@@ -166,16 +167,25 @@ export class Board extends EventTarget {
   showYear(day = this.centerDay, animate = true) {
     this.moveTo(fitRect(yearRect(Math.floor(monthOfDay(day) / 12)), this.size, Math.min(28, this.size.w * 0.03), YEAR_ZOOM_CAP), animate);
   }
-  showMonth(day = this.centerDay) {
+  /** The day a closer look should land on: the selection, else today if it is in view, else the middle. */
+  get focusDay(): DayIndex {
+    const block = this.selected ? this.store.blocks.get(this.selected) : null;
+    if (block && !block.rrule) return block.when.type === 'days' ? block.when.start : utcToLocal(block.when.startUtc, this.tz).day;
+    const r = dayRect(this.layout, this.now.day, this.view.weekStart);
+    const { panX, panY, zoom } = this.camera;
+    const x = (r.x + r.w / 2) * zoom + panX, y = (r.y + r.h / 2) * zoom + panY;
+    return x >= 0 && y >= 0 && x <= this.size.w && y <= this.size.h ? this.now.day : this.centerDay;
+  }
+  showMonth(day = this.focusDay, animate = true) {
     const c = fitRect(monthRect('grid', monthOfDay(day)), this.size, Math.min(28, this.size.w * 0.03), 1);
-    this.moveTo(c.zoom < MACRO_LIMIT ? this.centered(day, MACRO_LIMIT) : c);
+    this.moveTo(c.zoom < MACRO_LIMIT ? zoomAt(c, this.size.w / 2, this.size.h / 2, MACRO_LIMIT) : c, animate);
   }
   /** Zoom 100% where the view already is. */
-  resetZoom() { this.moveTo(this.centered(this.centerDay, 1)); }
+  resetZoom() { this.moveTo(this.centered(this.focusDay, 1)); }
   goTo(day: DayIndex, zoom?: number) {
     this.moveTo(this.centered(day, zoom ?? Math.max(this.camera.zoom, 0.6)));
   }
-  showHours(day = this.centerDay) {
+  showHours(day = this.focusDay) {
     this.moveTo(this.centered(day, clamp(Math.min(this.size.w / (CELL_W * 3.2), this.size.h / (CELL_H * 1.1)), 1.2, 4)));
   }
   showFrame(f: Frame) {

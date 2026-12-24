@@ -1,0 +1,2 @@
+html, body { margin: 0; height: 100%; overscroll-behavior: none; background: #dfe6ea; font: 500 16px/1.5 "Barlow", system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { html, body { background: #0d1820; color: #e6eef2; } }

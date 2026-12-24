@@ -24,6 +24,8 @@ loadFonts(join(here, 'fonts'));
 const db = new ServerDb(join(dataDir, 'bigcal.sqlite'));
 const { lan, ingress } = createServers({
   db, webDir, filesDir: join(dataDir, 'files'), passcode, tz, weekStart,
+  // Only the tests change this. Home Assistant's proxy always has the default address.
+  ingressPeer: process.env.BIGCAL_INGRESS_PEER,
   allowedHosts: String(process.env.BIGCAL_HOSTS ?? '').split(',').filter(Boolean),
 });
 

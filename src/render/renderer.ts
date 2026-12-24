@@ -5,7 +5,7 @@ import { box, body, display, hline, label, magnet, plate, swipe, vline, type Ctx
 import { drawMacro } from './macro';
 import { drawMicro } from './micro';
 import { drawMid } from './mid';
-import { paintFor, type Theme } from './theme';
+import { mix, paintFor, type Paint, type Theme } from './theme';
 
 export interface DrawOptions {
   theme: Theme;
@@ -109,21 +109,27 @@ export function drawBadges(ctx: Ctx, scene: Scene, o: DrawOptions) {
 
 export const isPast = (item: Item, today: DayIndex) => item.occ.end <= today;
 
+/** What is over fades towards the paper but keeps readable type. */
+const pastPaint = (p: Paint, theme: Theme): Paint => ({ ...p, fill: mix(p.fill, theme.sheet, theme.pastMix), text: theme.name === 'dark' ? theme.ink : '#2b3d49' });
+
 /** A band across days, or a single-day chip. */
 export function drawBand(ctx: Ctx, item: Item, scene: Scene, o: DrawOptions) {
   const { occ } = item;
   const { theme } = o;
   if (item.x > scene.size.w || item.x + item.w < 0 || item.y > scene.size.h || item.y + item.h < 0) return;
-  const paint = paintFor(occ.block, o.layers, theme);
-  ctx.globalAlpha = o.faint?.has(occ.block.id) ? 0.25 : isPast(item, o.today) ? theme.pastAlpha : 1;
-  const px = Math.min(scene.fixed ? 24 : 14, item.h * (theme.name === 'eink' ? 0.95 : 0.82));
+  const past = isPast(item, o.today) && theme.name !== 'eink';
+  const paint = past ? pastPaint(paintFor(occ.block, o.layers, theme), theme) : paintFor(occ.block, o.layers, theme);
+  const ink = past ? theme.soft : theme.ink;
+  ctx.globalAlpha = o.faint?.has(occ.block.id) ? 0.25 : 1;
+  const px = Math.min(scene.fixed ? 24 : 14, item.h * (theme.name === 'eink' || item.h < 13 ? 0.95 : 0.85));
   // White type on black spreads when reduced to one bit, so it is set lighter.
   const font = display(px, theme.name === 'eink' && paint.pattern === 'solid' && !occ.timed && item.h >= 15 ? 500 : 600);
   // The title stays in view while the start of a long band is off to the left.
   const left = Math.max(item.x, 0) + Math.min(6, item.h * 0.3);
   const room = item.x + item.w - left - 4;
   const mid = item.y + item.h / 2 + 0.5;
-  const readable = item.h >= 9 && (theme.name !== 'eink' || px >= 8);
+  const readable = px >= (theme.name === 'eink' ? 8 : 8.5);
+  const right = item.labelRight ?? item.x + item.w;
 
   if (occ.frame) {
     magnet(ctx, item, { fill: theme.ink, text: theme.sheet, pattern: 'solid' }, item.openStart, item.openEnd);
@@ -139,7 +145,7 @@ export function drawBand(ctx: Ctx, item: Item, scene: Scene, o: DrawOptions) {
     ctx.closePath();
     ctx.fillStyle = paint.fill;
     ctx.fill();
-    if (readable) label(ctx, occ.block.title, cx + r + 3, mid, { font: display(px, 700), color: theme.ink, base: 'middle', width: item.x + item.w - cx - r - 4 });
+    if (readable) label(ctx, occ.block.title, cx + r + 3, mid, { font: display(px, 700), color: ink, base: 'middle', width: right - cx - r - 4 });
   } else if (item.kind === 'chip' || occ.block.kind === 'task') {
     const done = !!occ.block.checklist?.length && occ.block.checklist.every((c) => c.done);
     let x = item.x + 2;
@@ -156,7 +162,7 @@ export function drawBand(ctx: Ctx, item: Item, scene: Scene, o: DrawOptions) {
     }
     if (readable) {
       const time = occ.timed ? `${shortTime(occ.startMin)} ` : '';
-      label(ctx, time + occ.block.title, x, mid, { font, color: theme.ink, base: 'middle', width: item.x + item.w - x - 1 });
+      label(ctx, time + occ.block.title, x, mid, { font, color: ink, base: 'middle', width: right - x - 1 });
     }
   } else {
     magnet(ctx, item, paint, item.openStart, item.openEnd);

@@ -11,6 +11,7 @@
     "build": "vite build && node tools/build-server.mjs",
     "start": "node dist-server/main.js",
     "e2e": "playwright test --trace off",
+    "perf": "PERF=1 playwright test --trace off --project 'New York'",
     "snapshot": "node dist-server/snapshot-cli.js",
     "package": "npm run build && node tools/package-ha.mjs"
   },

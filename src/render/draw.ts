@@ -88,6 +88,8 @@ export function magnet(ctx: Ctx, r: Rect, p: Paint, openStart: boolean, openEnd:
     ctx.roundRect(r.x + inset, r.y + inset, Math.max(0.5, r.w - inset * 2), Math.max(0.5, r.h - inset * 2), radii);
   };
   if (p.pattern === 'solid') {
+    // Corners cannot be seen on bands this thin, and plain boxes draw much faster.
+    if (r.h < 5) return box(ctx, r, p.fill);
     path(0);
     ctx.fillStyle = p.fill;
     ctx.fill();

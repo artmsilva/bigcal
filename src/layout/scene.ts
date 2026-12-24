@@ -16,8 +16,10 @@ export interface Item extends Rect {
   openEnd: boolean;
   /** The day this piece starts on, and for hour pieces its start minute. */
   day: DayIndex;
+  /** How far a point's title may run past its own day before it meets something. */
+  labelRight?: number;
 }
-export interface DayCell extends Rect { day: DayIndex; headH: number; hours: { y: number; h: number; gutter: number } | null }
+export interface DayCell extends Rect { day: DayIndex; headH: number; hours: { y: number; h: number; gutter: number; labels: number | null } | null }
 export interface StripRow extends Rect { mi: MonthIndex; labelW: number; dayW: number; x0: number; headH: number; lanes: { layerId: string; y: number; h: number }[] }
 export interface MonthBox extends Rect { mi: MonthIndex; headH: number }
 export interface Badge extends Rect { day: DayIndex; hidden: Occ[] }
@@ -109,7 +111,7 @@ export function gridRow(scene: Scene, env: Env, row: GridRow) {
   const end = Math.min(first + 7, row.to);
   const cellH = box.h;
   const headH = micro ? 24 : clamp(cellH * 0.2, 12, 24);
-  const laneH = micro ? 20 : row.fixed ? clamp(cellH * 0.19, 14, 34) : clamp(cellH * 0.13, 12, 20);
+  const laneH = micro ? 20 : row.fixed ? clamp(cellH * 0.19, 14, 34) : clamp(cellH * 0.15, 12, 20);
   let cap = micro
     ? clamp(Math.floor((cellH * 0.36 - headH) / laneH), 1, 5)
     : Math.max(0, Math.floor((cellH - headH - 1) / laneH));
@@ -145,11 +147,12 @@ export function gridRow(scene: Scene, env: Env, row: GridRow) {
 
   const x = (day: DayIndex) => box.x + (day - first) * cellW;
   const hoursTop = headH + cap * laneH + 4;
-  const gutter = cellW >= 300 ? 38 : 0;
+  // Fixed screens label the hours once, left of the week. In the app any day may be the only one in view.
+  const gutter = row.fixed ? 0 : 38;
   for (let d = start; d < end; d++) {
     scene.cells.push({
       day: d, x: x(d), y: box.y, w: cellW, h: cellH, headH,
-      hours: micro ? { y: box.y + hoursTop, h: cellH - hoursTop - 2, gutter } : null,
+      hours: micro ? { y: box.y + hoursTop, h: cellH - hoursTop - 2, gutter, labels: gutter || (d === start ? 0 : null) } : null,
     });
   }
   tints(scene, env, start, end, x, box.y, cellH, headH);
@@ -233,7 +236,7 @@ export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labe
       const spans = mine.map((o) => ({ key: o.key, start: Math.max(o.start, first), end: Math.min(o.end, end), priority: priorityOf(o) }));
       env.packs.set(key, (pack = { occs: mine, spans, packed: packLanes(spans) }));
     }
-    return { layerId, pack, lanes: Math.max(1, pack.packed.lanes) };
+    return { layerId, pack, lanes: Math.max(1, pack.packed.lanes), weight: pack.occs.length ? 1 : 0.5 };
     // In the app an empty lane is somewhere to drop things. On a fixed screen it is wasted space.
   }).filter((g) => !fixed || g.pack.occs.length);
 
@@ -247,13 +250,15 @@ export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labe
     total--;
   }
 
+  // An empty lane only has to be big enough to drop something on.
+  const units = groups.reduce((n, g) => n + g.lanes * g.weight, 0);
   const row: StripRow = { mi, ...box, labelW, dayW, x0, headH, lanes: [] };
   scene.rows.push(row);
   tints(scene, env, first, end, x, box.y, box.h, headH);
   const hidden: Occ[] = [];
   let y = box.y + headH + 1;
   for (const g of groups) {
-    const h = (avail * g.lanes) / Math.max(1, total);
+    const h = (avail * g.lanes * g.weight) / Math.max(1, units);
     const laneH = Math.min(22, h / g.lanes);
     if (g.layerId) row.lanes.push({ layerId: g.layerId, y, h });
     let packed = g.pack.packed;
@@ -263,6 +268,11 @@ export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labe
       if (!limited) env.packs.set(key, (limited = { ...g.pack, packed: packLimited(g.pack.spans, g.lanes) }));
       packed = limited.packed;
     }
+    const nextX = (lane: number, after: number) => {
+      let to = end;
+      packed.lane.forEach((l, j) => { if (l === lane && g.pack.spans[j].start >= after) to = Math.min(to, g.pack.spans[j].start); });
+      return x(to) - 2;
+    };
     g.pack.occs.forEach((o, i) => {
       const s = g.pack.spans[i];
       if (packed.lane[i] < 0) {
@@ -277,6 +287,7 @@ export function stripRow(scene: Scene, env: Env, mi: MonthIndex, box: Rect, labe
       scene.items.push({
         kind: 'band', occ: o, day: s.start, openStart, openEnd,
         x: left, y: y + packed.lane[i] * laneH, w: Math.max(1.5, right - left), h: Math.max(1, laneH - (laneH > 5 ? 1.5 : 0.4)),
+        ...(o.block.kind === 'milestone' || o.block.kind === 'task' ? { labelRight: nextX(packed.lane[i], s.end) } : {}),
       });
     });
     y += h;
@@ -325,6 +336,8 @@ export function fixedScene(view: FixedView, day: DayIndex, size: Size, env: Env)
   return { ...layoutFixed(view, day, size, env), fixed: true };
 }
 
+const WEEK_HOURS = 30;
+
 function layoutFixed(view: FixedView, day: DayIndex, size: Size, env: Env): Scene {
   const pad = Math.round(Math.min(size.w, size.h) * 0.02);
   const head = Math.round(clamp(size.h * 0.1, 40, 130));
@@ -343,7 +356,7 @@ function layoutFixed(view: FixedView, day: DayIndex, size: Size, env: Env): Scen
   scene.months.push({ mi, x: pad, y: 0, w, h: size.h - pad, headH: head });
   if (view === 'week') {
     const first = weekStartOf(day, env.weekStart);
-    gridRow(scene, env, { first, from: first, to: first + 7, box: { x: pad, y: head, w, h: size.h - head - pad }, cellW: w / 7, micro: true, fixed: true });
+    gridRow(scene, env, { first, from: first, to: first + 7, box: { x: pad + WEEK_HOURS, y: head, w: w - WEEK_HOURS, h: size.h - head - pad }, cellW: (w - WEEK_HOURS) / 7, micro: true, fixed: true });
     return scene;
   }
   const first = monthStart(mi) - leadingBlanks(mi, env.weekStart);

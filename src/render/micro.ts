@@ -56,7 +56,7 @@ function drawHours(ctx: Ctx, c: DayCell, o: DrawOptions) {
       ctx.stroke();
       ctx.setLineDash([]);
     } else hline(ctx, c.x + h.gutter, y, c.w - h.gutter, theme.rule);
-    if (h.gutter) label(ctx, shortTime(i * 60), c.x + h.gutter - 5, y, { font: display(Math.min(13, px * step * 0.8), 500), color: theme.soft, align: 'right', base: 'middle' });
+    if (h.labels !== null) label(ctx, shortTime(i * 60), c.x + h.labels - 5, y, { font: display(Math.min(13, px * step * 0.8), 500), color: theme.soft, align: 'right', base: 'middle' });
     if (px >= 44) hline(ctx, c.x + h.gutter, y + px / 2, c.w - h.gutter, mix(theme.rule, theme.sheet, 0.5));
   }
 }
@@ -64,7 +64,7 @@ function drawHours(ctx: Ctx, c: DayCell, o: DrawOptions) {
 function drawHourBlock(ctx: Ctx, item: Item, o: DrawOptions) {
   const { theme } = o;
   const paint = paintFor(item.occ.block, o.layers, theme);
-  ctx.globalAlpha = o.faint?.has(item.occ.block.id) ? 0.25 : isPast(item, o.today) ? theme.pastAlpha + 0.15 : 1;
+  ctx.globalAlpha = o.faint?.has(item.occ.block.id) ? 0.25 : isPast(item, o.today) && theme.name !== 'eink' ? 0.65 : 1;
   const eink = theme.name === 'eink';
   box(ctx, item, eink ? theme.sheet : mix(paint.fill, theme.sheet, 0.2));
   if (eink) {
@@ -84,4 +84,14 @@ function drawHourBlock(ctx: Ctx, item: Item, o: DrawOptions) {
   }
   ctx.globalAlpha = 1;
   if (o.selected?.has(item.occ.block.id)) outline(ctx, item, theme);
+}
+
+/** Keeps the date at the top of the screen while its cell is scrolled part-way through the hours. */
+export function drawPinned(ctx: Ctx, scene: Scene, o: DrawOptions) {
+  if (scene.lod !== 'micro') return;
+  for (const c of scene.cells) {
+    if (c.y + c.headH > 4 || c.y + c.h < 60 || c.x > scene.size.w || c.x + c.w < 0) continue;
+    const head = { ...c, y: 0, h: 26, headH: 26 };
+    drawCells(ctx, [head], o);
+  }
 }

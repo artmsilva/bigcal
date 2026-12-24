@@ -1,5 +1,5 @@
 name: Bigcal
-version: "0.1.0"
+version: "0.1.1"
 slug: bigcal
 # Built and published by .github/workflows/release.yaml, tagged with the version above.
 image: ghcr.io/artmsilva/bigcal
@@ -14,11 +14,11 @@ panel_admin: false
 panel_icon: mdi:calendar-month
 panel_title: Calendar
 ingress: true
-ingress_port: 8099
-ports:
-  8377/tcp: 8377
-ports_description:
-  8377/tcp: The calendar on your home network
+ingress_port: 8378
+# Without this, homeassistant.local fails on devices that try IPv6 first: Docker's port forwarding accepts the
+# connection and drops it. On the host's network the app listens on IPv4 only, so those devices switch to IPv4.
+# It also lets the app see each visitor's real address and refuse those from outside the home.
+host_network: true
 webui: http://[HOST]:[PORT:8377]/
 # Stops the app for the few seconds a backup takes, so the database is copied whole.
 backup: cold

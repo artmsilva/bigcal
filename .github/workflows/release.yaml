@@ -88,10 +88,17 @@ jobs:
       - name: Check that it starts and draws
         if: steps.version.outputs.new == 'true'
         run: |
-          docker run -d --name try --platform linux/arm64 -p 8377:8377 bigcal:try
+          # The same network layout as Home Assistant: the app on the host's network, the sidebar's proxy at 172.30.32.2.
+          docker network create --subnet 172.30.32.0/23 --gateway 172.30.32.1 hassio
+          docker run -d --name try --platform linux/arm64 --network host bigcal:try
           curl -sf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8377/api/hello || { docker logs try; exit 1; }
           curl -sf http://localhost:8377/ > /dev/null
           curl -sf http://localhost:8377/snapshot/month.png | file - | grep "800 x 480"
+          sidebar() { docker run --rm --platform linux/arm64 --network hassio --ip "$1" bigcal:try node -e "fetch('http://172.30.32.1:8378/api/hello', { headers: { 'x-remote-user-id': 'someone' } }).then(async (r) => console.log(r.status, await r.text()))"; }
+          sidebar 172.30.32.2 | grep '"role":"editor"'
+          sidebar 172.30.32.9 | grep '^403'
+          # Refused outright (curl's code 7), so browsers switch to IPv4.
+          code=0; curl -s 'http://[::1]:8377/' || code=$?; test "$code" = 7
       - name: Publish for ARM and Intel
         if: steps.version.outputs.new == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7

@@ -8,5 +8,3 @@ configuration:
   timezone:
     name: Timezone
     description: Used for the e-ink images, such as Europe/Lisbon. Leave empty to use Home Assistant's.
-network:
-  8377/tcp: The calendar on your home network

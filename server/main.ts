@@ -29,10 +29,16 @@ const { lan, ingress } = createServers({
   allowedHosts: String(process.env.BIGCAL_HOSTS ?? '').split(',').filter(Boolean),
 });
 
-// IPv4 only. Home IPv6 addresses are often reachable from the internet, and browsers fall back to IPv4 by themselves.
+// IPv4 only. Home IPv6 addresses are often reachable from the internet. Browsers fall back to IPv4 only when IPv6 is
+// refused outright, which is why the Home Assistant app uses the host's network: Docker's forwarding accepts, then drops.
 const port = Number(process.env.BIGCAL_PORT ?? 8377);
 lan.listen(port, '0.0.0.0', () => console.log(`Calendar ready on port ${port}. Timezone ${tz}. ${passcode ? 'Editing needs the passcode.' : 'No passcode set, so this port is view-only.'}`));
-if (process.env.BIGCAL_INGRESS_PORT) ingress.listen(Number(process.env.BIGCAL_INGRESS_PORT), '0.0.0.0');
+if (process.env.BIGCAL_INGRESS_PORT) {
+  const host = process.env.BIGCAL_INGRESS_HOST ?? '127.0.0.1';
+  // The network address still works without the sidebar, so say what happened and carry on.
+  ingress.on('error', (e) => console.error(`The sidebar is not available: ${e.message}`));
+  ingress.listen(Number(process.env.BIGCAL_INGRESS_PORT), host, () => console.log(`Sidebar connected on ${host}.`));
+}
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) process.on(signal, () => {
   lan.close();

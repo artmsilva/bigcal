@@ -36,6 +36,14 @@ Point TRMNL's **Alias** plugin at `http://<your Home Assistant's IP address>:837
 - `?bits=2` gives four greys, for TRMNL firmware 1.6 or newer
 - `?device=x` gives the larger TRMNL X size
 
+## On a Mac, iPhone or iPad
+
+In Safari, open the calendar and choose **File → Add to Dock** on a Mac, or **Share → Add to Home Screen** on an iPhone or iPad. The app keeps its own data, so enter the passcode in it once.
+
+## Network
+
+The app uses ports 8377 and 8378 on your Home Assistant, and they cannot be changed. Port 8378 is only for the sidebar.
+
 ## Backups
 
 Everything is in the app's data folder, which Home Assistant's backups include. The app stops for a few seconds while a backup runs.

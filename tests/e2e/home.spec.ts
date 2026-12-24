@@ -1,3 +1,4 @@
+import { connect } from 'node:net';
 import { Board, expect, test } from './fixtures';
 
 const DAY = '2027-03-10';
@@ -129,4 +130,21 @@ test('snapshots are small one-bit images of the right size', async ({ page, home
     expect(png.length).toBeLessThan(90_000);
     expect(Number(res.headers()['content-length'])).toBe(png.length);
   }
+});
+
+test('installs as an app, and refuses IPv6 outright so browsers switch to IPv4', async ({ page, home }) => {
+  await page.goto(home.url);
+  const manifest = await page.evaluate(async () => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel=manifest]')!;
+    const m = await (await fetch(link.href)).json();
+    const icons = await Promise.all([...m.icons.map((i: any) => i.src), 'apple-touch-icon.png'].map(async (src) => (await fetch(src)).headers.get('content-type')));
+    return { name: m.name, start: new URL(m.start_url, link.href).href, icons };
+  });
+  expect(manifest).toEqual({ name: 'Calendar', start: home.url, icons: ['image/png', 'image/png', 'image/png'] });
+  // An installed wall screen has to reopen at its own view, so it must not have a start address.
+  await page.goto(`${home.url}kiosk?view=month`);
+  await expect(page.locator('link[rel=manifest]')).toHaveCount(0);
+  const code = await new Promise((ok) => connect(home.port, '::1', () => ok('connected')).on('error', (e: NodeJS.ErrnoException) => ok(e.code)));
+  // The code differs on machines without IPv6. What matters is that nothing accepts the connection.
+  expect(code).not.toBe('connected');
 });

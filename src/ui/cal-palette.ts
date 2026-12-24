@@ -6,24 +6,19 @@ import { civilFromDay, dayFromCivil, days, describeWhen, MONTHS, parseLocal } fr
 import type { Block } from '../core/types';
 import type { AppState } from './app-state';
 import { newBlock } from './cal-viewport';
-import { controls } from './styles';
+import { system } from '../design/lit';
 
 interface Row { label: string; detail: string; color?: string; run: () => void }
 
 /** Type a plan to add it, a date to go there, or a name to find a block or a command. */
 @customElement('cal-palette')
 export class CalPalette extends LitElement {
-  static override styles = [controls, css`
+  static override styles = [system, css`
     dialog { width: 600px; margin-top: 12vh; overflow: hidden; }
-    input { border: 0 !important; border-radius: 0 !important; font: 500 21px/1.3 "Barlow", sans-serif; padding: 16px 18px !important; }
+    input { border: 0 !important; border-radius: 0 !important; font: var(--type-lead); font-size: 21px !important; padding: 16px 18px !important; }
     input:focus-visible { outline: none; }
-    ul { list-style: none; margin: 0; padding: 6px; border-top: 1px solid var(--rule); max-height: min(420px, 55vh); overflow: auto; }
-    li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
-    li[aria-selected="true"] { background: var(--marker); color: var(--marker-ink); }
-    li[aria-selected="true"] .soft { color: inherit; opacity: 0.75; }
-    .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .detail { font-size: 14px; white-space: nowrap; }
-    .swatch { width: 5px; height: 20px; border-radius: 2px; flex: none; }
+    .items { border-top: 1px solid var(--rule); max-height: min(420px, 55vh); overflow: auto; }
+    .detail { font: var(--type-small); white-space: nowrap; }
     .hint { padding: 12px 18px; margin: 0; border-top: 1px solid var(--rule); }
     @media (max-width: 720px) { dialog { margin-top: 12px; } .detail { display: none; } }
   `];
@@ -97,9 +92,9 @@ export class CalPalette extends LitElement {
       <input role="combobox" aria-expanded="true" aria-controls="rows" aria-activedescendant=${at >= 0 ? `r${at}` : ''} autocomplete="off" spellcheck="false"
         placeholder=${this.app.board.canEdit ? 'Lisbon trip 12-19 Mar #travel' : 'Go to a date or find a plan'}
         @input=${(e: any) => { this.text = e.target.value; this.at = 0; }} @keydown=${(e: KeyboardEvent) => this.key(e, rows, at)} />
-      ${rows.length ? html`<ul id="rows" role="listbox">${rows.map((r, i) => html`
-        <li id="r${i}" role="option" aria-selected=${i === at} @pointermove=${() => { if (this.at !== i) this.at = i; }} @click=${() => this.choose(r)}>
-          ${r.color ? html`<span class="swatch" style="background: ${r.color}"></span>` : nothing}<span class="label">${r.label}</span><span class="detail soft">${r.detail}</span></li>`)}</ul>`
+      ${rows.length ? html`<ul class="items" id="rows" role="listbox">${rows.map((r, i) => html`
+        <li class="item" id="r${i}" role="option" aria-selected=${i === at} @pointermove=${() => { if (this.at !== i) this.at = i; }} @click=${() => this.choose(r)}>
+          ${r.color ? html`<span class="swatch" style="--swatch: ${r.color}"></span>` : nothing}<span class="grow clip">${r.label}</span><span class="detail soft">${r.detail}</span></li>`)}</ul>`
         : html`<p class="hint soft">${this.app.board.canEdit ? 'Nothing matches. To add a plan, include a date or time, such as "Dentist Tue 3pm 45m".' : 'Nothing matches. Try a date such as "14 March" or part of a title.'}</p>`}
     </dialog>`;
   }

@@ -36,7 +36,7 @@ export function guide(page: string): string {
         .replaceAll('Follow [homeassistant/DOCS.md](homeassistant/DOCS.md), which also covers wall screens, TRMNL and backups.', 'Continue with [Set up](#set-up).')
         // Links between files in the repository.
         .replace(/\]\((?!https?:|#)([^)]+)\)/g, `](${REPO}/blob/main/$1)`);
-      const html = (marked.parse(text, { async: false }) as string).replaceAll('<table>', '<div class="scroll" tabindex="0"><table>').replaceAll('</table>', '</table></div>');
+      const html = (marked.parse(text, { async: false }) as string).replaceAll('<table>', '<div class="table" tabindex="0"><table>').replaceAll('</table>', '</table></div>');
       groups.set(group, [...(groups.get(group) ?? []), `<li><a href="#${id}">${title}</a></li>`]);
       body += `<section id="${id}"><h2>${title}</h2>${html}</section>\n`;
     }

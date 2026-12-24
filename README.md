@@ -2,6 +2,8 @@
 
 A wall calendar you can zoom, from the whole year down to the hour. Drag to plan, on any device at home. It stores its data on your own devices and, if you run the server, on your own Home Assistant.
 
+**[Website](https://artmsilva.github.io/bigcal/)**, **[Try it in your browser](https://artmsilva.github.io/bigcal/demo.html)**, **[Guide](https://artmsilva.github.io/bigcal/guide.html)**
+
 ![The year view: a strip for each month, with a lane for each layer](docs/year.png)
 
 | Month | Hours |
@@ -75,6 +77,7 @@ npm run snapshot -- --data backup.json --view month --out trmnl.png --every 15m
 | Folder | Contents |
 |---|---|
 | `src/core`, `src/layout` | Dates, zoom, packing and geometry, with no browser code |
+| `src/design` | Colors, type and components shared by the app, e-ink images and website |
 | `src/render` | The three levels of detail and the themes |
 | `src/interact`, `src/ui`, `src/command` | Dragging, Lit components, the command palette |
 | `src/store`, `src/sync` | Local storage, undo, `.ics`, syncing |
@@ -91,7 +94,7 @@ A live Google or CalDAV connection would be another `SyncAdapter` (`src/sync/ada
 
 ## Website
 
-`site` holds the project's website. `npm run site` builds it into `dist-site`: the front page, which draws the real calendar as you scroll, a demo, and a guide made from this file and [homeassistant/DOCS.md](homeassistant/DOCS.md). Every push to `main` that passes its tests publishes it to GitHub Pages, once Pages is on with **GitHub Actions** as its source.
+`site` holds the project's website. `npm run site` builds it into `dist-site`: the front page, which draws the real calendar as you scroll, a demo, the [design system](https://artmsilva.github.io/bigcal/design-system/), and a guide made from this file and [homeassistant/DOCS.md](homeassistant/DOCS.md). Every push to `main` that passes its tests publishes it to <https://artmsilva.github.io/bigcal/>.
 
 ## Tests
 
@@ -101,4 +104,4 @@ npm run typecheck && npm test && npm run build && npm run site && npm run e2e
 
 `npm run perf` measures drawing speed with 10,000 blocks. `npm run screenshots` redraws the pictures above after a build.
 
-Notes for coding agents are in [AGENTS.md](AGENTS.md), and the people behind the project in [CONTRIBUTORS.md](CONTRIBUTORS.md). Licenses of included projects are in [THIRD-PARTY.md](THIRD-PARTY.md).
+Notes for coding agents are in [AGENTS.md](AGENTS.md), and the people behind the project in [CONTRIBUTORS.md](CONTRIBUTORS.md). Bigcal is under the [MIT license](LICENSE); licenses of included projects are in [THIRD-PARTY.md](THIRD-PARTY.md).

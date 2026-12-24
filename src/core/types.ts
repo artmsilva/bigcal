@@ -1,3 +1,4 @@
+import { LAYER_COLORS } from '../design/tokens';
 /** Whole days since 1970-01-01 in the proleptic Gregorian calendar. Carries no timezone. */
 export type DayIndex = number;
 
@@ -57,10 +58,10 @@ export type AnyDoc = Block | Layer | Frame;
 export const STORES: StoreName[] = ['layers', 'frames', 'blocks'];
 
 export const DEFAULT_LAYERS: Layer[] = [
-  { id: 'travel', name: 'Travel', color: '#0b7a75', order: 0, private: false, locked: false },
-  { id: 'work', name: 'Work/Sprints', color: '#2f5fd0', order: 1, private: false, locked: false },
-  { id: 'home', name: 'Home/Maintenance', color: '#a8630c', order: 2, private: false, locked: false },
-  { id: 'bills', name: 'Bills', color: '#9b2f6b', order: 3, private: true, locked: false },
+  { id: 'travel', name: 'Travel', color: LAYER_COLORS.travel, order: 0, private: false, locked: false },
+  { id: 'work', name: 'Work/Sprints', color: LAYER_COLORS.work, order: 1, private: false, locked: false },
+  { id: 'home', name: 'Home/Maintenance', color: LAYER_COLORS.home, order: 2, private: false, locked: false },
+  { id: 'bills', name: 'Bills', color: LAYER_COLORS.bills, order: 3, private: true, locked: false },
 ];
 
 /** Random id. crypto.randomUUID is missing on plain-HTTP pages, so it is not used. */

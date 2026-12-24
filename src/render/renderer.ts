@@ -114,7 +114,7 @@ export function drawBadges(ctx: Ctx, scene: Scene, o: DrawOptions) {
 export const isPast = (item: Item, today: DayIndex) => item.occ.end <= today;
 
 /** What is over fades towards the paper but keeps readable type. */
-const pastPaint = (p: Paint, theme: Theme): Paint => ({ ...p, fill: mix(p.fill, theme.sheet, theme.pastMix), text: theme.name === 'dark' ? theme.ink : '#2b3d49' });
+const pastPaint = (p: Paint, theme: Theme): Paint => ({ ...p, fill: mix(p.fill, theme.sheet, theme.pastMix), text: theme.name === 'dark' ? theme.ink : mix(theme.ink, theme.sheet, 0.9) });
 
 /** A band across days, or a single-day chip. */
 export function drawBand(ctx: Ctx, item: Item, scene: Scene, o: DrawOptions) {

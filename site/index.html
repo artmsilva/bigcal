@@ -3,8 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fafcfc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#162630" media="(prefers-color-scheme: dark)" />
     <title>Bigcal, a wall calendar you can zoom</title>
     <meta name="description" content="See the whole year, then zoom down to the hour. A shared calendar for every screen at home, running on your own Home Assistant." />
     <meta property="og:title" content="Bigcal, a wall calendar you can zoom" />
@@ -13,17 +11,18 @@
     <meta property="og:image" content="https://artmsilva.github.io/bigcal/card.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../public/icon.svg" />
+    <link rel="stylesheet" href="../src/design/components.css" />
     <link rel="stylesheet" href="./site.css" />
     <script type="module" src="./tour.ts"></script>
   </head>
   <body>
     <a class="skip" href="#more">Skip the tour</a>
-    <header>
+    <header class="bar">
       <a class="name" href="./index.html"><img src="../public/icon.svg" alt="" width="28" height="28" />Bigcal</a>
       <nav aria-label="Site">
         <a href="./guide.html">Guide</a>
-        <a href="https://github.com/artmsilva/bigcal">GitHub</a>
-        <a class="button" href="./demo.html">Try it</a>
+        <a class="optional" href="https://github.com/artmsilva/bigcal">GitHub</a>
+        <a class="button primary" href="./demo.html">Try it</a>
       </nav>
     </header>
     <main>
@@ -31,7 +30,7 @@
         <section class="step">
           <h1>The whole year, down to the hour</h1>
           <p class="lead">Bigcal is a wall calendar you can zoom. Every screen at home shows the same board, and it runs on your own Home Assistant.</p>
-          <p class="actions"><a class="button" href="./demo.html">Try it with example plans</a> <a class="button quiet" href="#install">Install it</a></p>
+          <p class="actions"><a class="button primary large" href="./demo.html">Try it with example plans</a> <a class="button outline large" href="#install">Install it</a></p>
           <p class="hint">Or scroll to zoom in.</p>
         </section>
         <div class="stage" role="img" aria-label="The calendar board with example plans. It zooms from a year of month strips, to the month of May, to the hours of one day as you scroll.">
@@ -44,7 +43,7 @@
         <section class="step">
           <h2>Closer still, the hours</h2>
           <p>Appointments open up to show their notes, links and checklists. The day you were looking at stays in place all the way in.</p>
-          <p class="actions"><a class="button" href="./demo.html">Try it with example plans</a></p>
+          <p class="actions"><a class="button primary large" href="./demo.html">Try it with example plans</a></p>
         </section>
       </div>
 
@@ -68,7 +67,7 @@
           <p>Wall screens follow today's date and have no buttons to press by accident. E-ink displays such as TRMNL get a crisp black and white picture.</p>
           <p><a href="./guide.html#wall-screens">Set up a wall screen</a></p>
         </div>
-        <img class="phone" src="../docs/phone.png" width="786" height="1520" loading="lazy" alt="The month view on a phone, in dark colours" />
+        <img class="phone" src="../docs/phone.png" width="786" height="1520" loading="lazy" alt="The month view on a phone, in dark colors" />
         <img class="eink" src="../docs/eink.png" width="800" height="480" loading="lazy" alt="A month drawn in black and white for an e-ink screen" />
       </section>
 
@@ -107,7 +106,7 @@ BIGCAL_PASSCODE="only you know" npm start</code></pre>
     </main>
     <footer>
       <p>All plans shown are examples.</p>
-      <p><a href="./guide.html">Guide</a> <a href="https://github.com/artmsilva/bigcal/blob/main/CHANGELOG.md">What's new</a> <a href="https://github.com/artmsilva/bigcal/issues">Report a problem</a></p>
+      <p><a href="./guide.html">Guide</a> <a href="https://github.com/artmsilva/bigcal/blob/main/CHANGELOG.md">What's new</a> <a href="https://github.com/artmsilva/bigcal/issues">Report a problem</a> <a href="./design-system/index.html">Design system</a> <a href="https://github.com/artmsilva/bigcal/blob/main/LICENSE">MIT license</a></p>
     </footer>
   </body>
 </html>

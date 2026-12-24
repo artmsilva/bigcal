@@ -1,0 +1,81 @@
+/*
+ * Bigcal's components, for ordinary pages and inside the app's own elements alike.
+ * Colors, type and measures come from tokens.ts. Examples: /design-system on the website.
+ */
+:host { font: var(--type-control); color: var(--ink); }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+/* Buttons: links and buttons look the same. */
+.button { display: inline-block; font: var(--type-control); color: var(--ink); background: none; border: 1px solid transparent; border-radius: var(--radius-small); padding: 6px 10px; text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.button:hover:not(:disabled) { background: var(--weekend); }
+.button:disabled { opacity: 0.4; cursor: default; }
+.button.primary { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.button.primary:hover:not(:disabled) { background: var(--ink); opacity: 0.88; }
+.button.outline { border-color: var(--strong-rule); }
+.button.danger { color: var(--now); }
+.button.large { font: var(--type-reading); font-weight: 600; padding: 9px 17px; }
+/* A button that reads as part of a sentence. */
+.link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Forms: plain elements, no classes, apart from the label around them. */
+input, select, textarea { font: inherit; color: inherit; }
+input:not([type="checkbox"], [type="color"], [type="file"]), select, textarea { width: 100%; min-width: 0; background: var(--sheet); border: 1px solid var(--strong-rule); border-radius: var(--radius-small); padding: 7px 9px; }
+textarea { resize: vertical; min-height: 72px; }
+input[type="checkbox"] { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--ink); }
+input[type="color"] { width: 46px; height: 34px; padding: 2px; flex: none; background: var(--sheet); border: 1px solid var(--strong-rule); border-radius: var(--radius-small); }
+.field { display: grid; gap: 3px; font: var(--type-small); color: var(--soft); }
+.field > * { font: var(--type-control); color: var(--ink); }
+.check { display: flex; gap: var(--space-2); align-items: start; }
+.check input { margin-top: 2px; }
+.check small { display: block; font: var(--type-small); color: var(--soft); }
+/* iPhones zoom the whole page into any field with smaller text. */
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+
+/* The highlighter pen, for today and for the current choice. */
+.marker { position: relative; z-index: 0; color: var(--marker-ink); padding: 1px 8px; text-decoration: none; }
+.marker::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--marker); transform: skewX(-9deg); }
+
+/* A layer's color: a bar beside a plan, or a block beside the layer's name. */
+.swatch { display: inline-block; flex: none; width: 5px; height: 20px; border-radius: 2px; background: var(--swatch, var(--soft)); }
+.swatch.block { width: 26px; height: 17px; border-radius: 3px; }
+
+/* Rows to choose from, in menus and search results. */
+.items { list-style: none; margin: 0; padding: 6px; }
+.item { display: flex; gap: 10px; align-items: center; width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: var(--radius-small); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.item:hover { background: var(--weekend); }
+.item[aria-selected="true"] { background: var(--marker); color: var(--marker-ink); }
+.item[aria-selected="true"] .soft { color: inherit; opacity: 0.75; }
+
+/* Things that sit above the board. */
+.menu, .popup, dialog { background: var(--sheet); color: var(--ink); border: 0; border-radius: var(--radius-large); }
+.menu, .popup { box-shadow: 0 0 0 1px var(--strong-rule), 0 12px 34px rgb(8 20 30 / 0.26); }
+.popup { padding: var(--space-5); }
+dialog { padding: 0; box-shadow: 0 0 0 1px var(--strong-rule), 0 18px 50px rgb(8 20 30 / 0.35); max-width: calc(100vw - 24px); }
+dialog::backdrop { background: rgb(8 20 30 / 0.35); }
+.toast { display: flex; gap: var(--space-4); align-items: center; width: max-content; max-width: 100%; background: var(--ink); color: var(--sheet); border-radius: var(--radius-large); padding: 10px var(--space-4); }
+.toast .link { font-weight: 600; }
+
+/* The bar along the top of the app and of every page. */
+.bar { display: flex; align-items: center; background: var(--sheet); border-bottom: 1px solid var(--strong-rule); }
+
+/* Text. */
+h2 { font: var(--type-heading); margin: 0; }
+h3 { font: var(--type-subheading); margin: 0; }
+.soft { color: var(--soft); }
+.error { color: var(--now); }
+kbd { font: inherit; color: var(--soft); }
+code, pre { font-family: var(--font-code); font-size: 0.86em; background: var(--weekend); }
+code { padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: var(--space-4); border-radius: var(--radius-small); overflow-x: auto; line-height: 1.6; }
+pre code { font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 9px 20px 9px 0; border-bottom: 1px solid var(--rule); }
+th { border-color: var(--strong-rule); font-weight: 600; }
+
+/* Layout. */
+.row { display: flex; gap: var(--space-2); align-items: center; }
+.grow { flex: 1; min-width: 0; }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

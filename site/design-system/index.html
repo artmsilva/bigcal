@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bigcal design system</title>
+    <meta name="description" content="The colors, type and components behind the Bigcal calendar and its website." />
+    <link rel="icon" href="../../public/icon.svg" />
+    <link rel="stylesheet" href="../../src/design/components.css" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="./page.css" />
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#text">Skip to the design system</a>
+    <header class="bar">
+      <a class="name" href="../index.html"><img src="../../public/icon.svg" alt="" width="28" height="28" />Bigcal</a>
+      <nav aria-label="Site">
+        <a href="../guide.html">Guide</a>
+        <a class="optional" href="https://github.com/artmsilva/bigcal">GitHub</a>
+        <a class="button primary" href="../demo.html">Try it</a>
+      </nav>
+    </header>
+    <div class="columns">
+      <nav class="contents" aria-label="Contents">
+        <div><h2>Foundations</h2><ul><li><a href="#principles">Principles</a></li><li><a href="#color">Color</a></li><li><a href="#type">Type</a></li><li><a href="#space">Space and corners</a></li></ul></div>
+        <div><h2>Calendar</h2><ul><li><a href="#plans">Plans on the board</a></li></ul></div>
+        <div><h2>Components</h2><ul><!-- show component links --></ul></div>
+        <div><h2>Code</h2><ul><li><a href="#use">Use it</a></li></ul></div>
+      </nav>
+      <main id="text">
+        <h1>Design system</h1>
+        <p class="lead">What the calendar, the wall screens and this website are made of. Everything here is drawn from the files the app uses.</p>
+        <div class="themes" role="group" aria-label="Theme for this page">
+          <button class="button outline" data-set="">Match device</button>
+          <button class="button outline" data-set="light">Light</button>
+          <button class="button outline" data-set="dark">Dark</button>
+          <button class="button outline" data-set="eink">E-ink</button>
+        </div>
+
+        <section id="principles">
+          <h2>Principles</h2>
+          <p><strong>A wall planner first.</strong> Cool paper, dark ink, condensed type and thin rules. The plans bring the color, so the interface around them stays quiet.</p>
+          <p><strong>One highlighter.</strong> Yellow means today, or the thing you have chosen. Using it for anything else would make today harder to find.</p>
+          <p><strong>Readable across a room.</strong> Text and its background keep a contrast of at least 4.5 to 1, and e-ink screens get pure black and white.</p>
+          <p><strong>Say what happens.</strong> Buttons name their result, messages offer Undo, and errors say what to do next.</p>
+        </section>
+
+        <section id="color">
+          <h2>Color</h2>
+          <p>Each theme gives the same names different values. Use the names.</p>
+          <!-- show colors -->
+          <h3>Layers</h3>
+          <p>A new board starts with the four named layers. New layers are offered the rest, and people can pick any color.</p>
+          <!-- show layers -->
+        </section>
+
+        <section id="type">
+          <h2>Type</h2>
+          <p>Barlow Condensed for names, dates and headings, where width is scarce. Barlow for sentences and controls.</p>
+          <!-- show type -->
+        </section>
+
+        <section id="space">
+          <h2>Space and corners</h2>
+          <!-- show measures -->
+        </section>
+
+        <section id="plans">
+          <h2>Plans on the board</h2>
+          <p>The board is drawn, not built from page elements. These are drawn by the same code. An end is square where a plan carries on into the next week. On e-ink, a pattern stands in for the color.</p>
+          <canvas id="planned" role="img" aria-label="Four plans, one for each starting layer, drawn in the current theme. The second and third carry on past the edge."></canvas>
+        </section>
+
+        <h2 class="part">Components</h2>
+        <!-- show components -->
+
+        <section id="use">
+          <h2>Use it</h2>
+          <p>Colors, type and measures are in <a href="https://github.com/artmsilva/bigcal/blob/main/src/design/tokens.ts"><code>src/design/tokens.ts</code></a>, and components in <a href="https://github.com/artmsilva/bigcal/blob/main/src/design/components.css"><code>src/design/components.css</code></a>. Change them there and the app, the e-ink images, this website and this page all follow.</p>
+          <p>In one of the app's own elements:</p>
+          <pre tabindex="0"><code>import { system } from '../design/lit';
+
+static override styles = [system, css`
+  :host { padding: var(--space-4); }
+`];</code></pre>
+          <p>To show part of a page in another theme, set it on any element:</p>
+          <pre tabindex="0"><code>&lt;div data-theme="dark"&gt;…&lt;/div&gt;</code></pre>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <p><a href="../guide.html">Guide</a> <a href="https://github.com/artmsilva/bigcal/issues">Report a problem</a></p>
+      <p><a href="https://github.com/artmsilva/bigcal/blob/main/LICENSE">MIT license</a></p>
+    </footer>
+  </body>
+</html>

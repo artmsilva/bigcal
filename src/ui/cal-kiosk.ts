@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { isTimezone, systemZone, utcToLocal } from '../core/dates';
+import { setTheme } from '../design/theme';
 import { OccIndex } from '../layout/occurrences';
 import { fixedScene, type FixedView } from '../layout/scene';
 import { clearTextCache } from '../render/draw';
@@ -21,7 +22,7 @@ export class CalKiosk extends LitElement {
   static override styles = css`
     :host { position: fixed; inset: 0; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; }
-    p { position: absolute; right: 12px; bottom: 8px; margin: 0; padding: 3px 9px; background: #14242f; color: #fff; font: 500 15px "Barlow", sans-serif; }
+    p { position: absolute; right: 12px; bottom: 8px; margin: 0; padding: 3px 9px; background: var(--ink); color: var(--sheet); font: var(--type-control); }
   `;
   @state() private offline = false;
   @query('canvas') private canvas!: HTMLCanvasElement;
@@ -41,6 +42,7 @@ export class CalKiosk extends LitElement {
   }
 
   override firstUpdated() {
+    setTheme(this.theme.name);
     new ResizeObserver(() => this.paint(true)).observe(this);
     const fontsReady = () => { clearTextCache(); this.paint(true); };
     document.fonts.addEventListener('loadingdone', fontsReady);

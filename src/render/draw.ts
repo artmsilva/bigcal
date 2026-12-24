@@ -1,4 +1,5 @@
 import type { Rect } from '../core/viewport';
+import { PALETTES } from '../design/tokens';
 import { BODY, DISPLAY, type Paint, type Theme } from './theme';
 
 /** The parts of a 2D context both browsers and the server's canvas provide. */
@@ -96,7 +97,7 @@ export function magnet(ctx: Ctx, r: Rect, p: Paint, openStart: boolean, openEnd:
     return;
   }
   path(0);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = PALETTES.eink.sheet;
   ctx.fill();
   if (p.pattern === 'hatch') diagonals(ctx, r, p.fill, 5);
   if (p.pattern === 'dots') {
@@ -113,7 +114,7 @@ export function magnet(ctx: Ctx, r: Rect, p: Paint, openStart: boolean, openEnd:
 export function plate(ctx: Ctx, p: Paint, text: string, font: string, x: number, y: number, h: number, force = false) {
   if (!force && p.pattern !== 'hatch' && p.pattern !== 'dots') return;
   ctx.font = font;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = PALETTES.eink.sheet;
   ctx.fillRect(x - 2, y + 1, ctx.measureText(text).width + 4, h - 2);
 }
 

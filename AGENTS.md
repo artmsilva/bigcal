@@ -23,6 +23,7 @@ npm run e2e
 - A date is a whole-day number with no timezone. A timed block's local time and zone are the truth, and its UTC times are worked out from them.
 - Both layouts give a year the same space (`src/layout/geometry.ts`). Changing one means changing the other.
 - Take the zoom where they swap from `macroLimit(size)`, not from `MACRO_LIMIT`: small screens use a lower one.
+- Colors, type and measures live in `src/design/tokens.ts`, and shared components in `src/design/components.css`. Use their names; a test fails on a color or typeface written anywhere else. A new component also needs an entry in `site/design-system/samples.ts`.
 - All edits go through `store.commit`, which handles undo, saving and syncing. Start each IndexedDB write at once: chaining them loses the last edits when a page closes.
 - Browser features that need HTTPS are missing at the home network address. Do not depend on them.
 

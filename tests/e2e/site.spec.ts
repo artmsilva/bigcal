@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import { expect, test as base, type Page } from '@playwright/test';
+import { PALETTES } from '../../src/design/tokens';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
@@ -52,8 +53,10 @@ for (const [width, height] of [[1440, 900], [393, 730], [320, 568], [768, 1024]]
     await page.evaluate(() => scrollTo(0, 0));
     await expect.poll(() => zoom(page)).toBeCloseTo(year, 5);
     expect(await noSideways(page)).toBe(true);
-    await page.goto(`${site}guide.html`);
-    expect(await noSideways(page)).toBe(true);
+    for (const path of ['guide.html', 'design-system/']) {
+      await page.goto(site + path);
+      expect(await noSideways(page), path).toBe(true);
+    }
   });
 }
 
@@ -86,7 +89,7 @@ test('the demo can be edited, asks no server, and starts again on reload', async
 test('every link inside the website leads somewhere', async ({ page, site, problems: _ }) => {
   const ids = new Map<string, string[]>();
   const links: string[] = [];
-  for (const name of ['index.html', 'guide.html']) {
+  for (const name of ['index.html', 'guide.html', 'design-system/index.html']) {
     await page.goto(site + name);
     ids.set(name, await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)));
     links.push(...await page.evaluate(() => [...document.querySelectorAll('a')].map((a) => a.href)));
@@ -98,4 +101,28 @@ test('every link inside the website leads somewhere', async ({ page, site, probl
     expect([...ids.keys()]).toContain(file);
     if (id) expect(ids.get(file)).toContain(id);
   }
+});
+
+test('the design system page is drawn from the tokens and can show each theme', async ({ page, site, problems: _ }) => {
+  await page.goto(`${site}design-system/`);
+  const board = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--board').trim());
+  const paper = () => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>('#planned')!; return [...c.getContext('2d')!.getImageData(3, c.height - 3, 1, 1).data.slice(0, 3)]; });
+  for (const [name, theme] of [['Dark', PALETTES.dark], ['E-ink', PALETTES.eink], ['Light', PALETTES.light]] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    expect(await board()).toBe(theme.board);
+    expect(await paper()).toEqual([1, 3, 5].map((i) => parseInt(theme.sheet.slice(i, i + 2), 16)));
+  }
+});
+
+test('the app follows the device until a theme is chosen', async ({ page, site, problems: _ }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`${site}demo.html`);
+  const toolbar = page.locator('cal-toolbar');
+  const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+  await expect(toolbar).toHaveCSS('background-color', rgb(PALETTES.dark.sheet));
+  const choose = async (text: string) => { await page.getByRole('button', { name: 'Add or find' }).click(); await page.keyboard.type(text); await page.keyboard.press('Enter'); };
+  await choose('Light theme');
+  await expect(toolbar).toHaveCSS('background-color', rgb(PALETTES.light.sheet));
+  await choose('Match device');
+  await expect(toolbar).toHaveCSS('background-color', rgb(PALETTES.dark.sheet));
 });

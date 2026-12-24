@@ -18,7 +18,8 @@ import './cal-toolbar';
 import { isMac, MOD } from './cal-toolbar';
 import { isTyping } from './cal-viewport';
 import './cal-viewport';
-import { controls } from './styles';
+import { system } from '../design/lit';
+import { setTheme } from '../design/theme';
 
 /** Fingers pan the board, so phones and tablets add plans by typing. */
 const touch = matchMedia('(pointer: coarse)');
@@ -26,28 +27,23 @@ const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 
 @customElement('cal-app')
 export class CalApp extends LitElement {
-  static override styles = [controls, css`
+  static override styles = [system, css`
     :host { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; height: 100dvh; background: var(--board); overflow: hidden; }
     cal-toolbar { grid-column: 1 / -1; }
     main { position: relative; min-width: 0; }
     cal-viewport { position: absolute; inset: 0; }
     aside { background: var(--sheet); border-left: 1px solid var(--strong-rule); overflow: auto; }
-    .toast { position: absolute; width: max-content; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 7px 8px 7px 16px; max-width: calc(100% - 24px); z-index: 3; }
-    .toast button { color: inherit; font-weight: 600; text-decoration: underline; }
-    .toast button:hover { background: none; }
-    .menu { position: absolute; z-index: 2; background: var(--sheet); border-radius: 6px; box-shadow: 0 0 0 1px var(--strong-rule), 0 10px 30px rgb(8 20 30 / 0.3); padding: 6px; width: 300px; max-height: 320px; overflow: auto; }
-    .menu button { display: flex; gap: 8px; width: 100%; text-align: left; align-items: center; }
-    .menu .swatch { width: 5px; height: 18px; border-radius: 2px; flex: none; }
-    .menu span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .empty { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--sheet); border-radius: 8px; box-shadow: 0 0 0 1px var(--strong-rule), 0 14px 40px rgb(8 20 30 / 0.22); padding: 24px 26px; width: min(440px, calc(100% - 32px)); }
-    .empty p { margin: 8px 0 18px; }
-    .empty .row { flex-wrap: wrap; }
+    .toast { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100% - 24px); z-index: 3; }
+    .menu { position: absolute; z-index: 2; padding: 6px; width: 300px; max-height: 320px; overflow: auto; }
+    .popup { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); }
+    .popup p { margin: 8px 0 18px; }
+    .popup .row { flex-wrap: wrap; }
     @media (max-width: 720px) {
       :host { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
       aside { grid-row: 3; max-height: 55dvh; border-left: 0; border-top: 1px solid var(--strong-rule); }
       aside > * { width: 100%; }
-      .empty { padding: 16px 18px; bottom: 12px; }
-      .empty p { margin: 6px 0 12px; }
+      .popup { padding: 16px 18px; bottom: 12px; }
+      .popup p { margin: 6px 0 12px; }
     }
   `];
   @property({ attribute: false }) app!: AppState;
@@ -88,7 +84,7 @@ export class CalApp extends LitElement {
   private applyTheme = () => {
     const t = this.app.board.view.theme;
     this.theme = THEMES[t === 'auto' ? (darkScheme.matches ? 'dark' : 'light') : t];
-    applyThemeTo(this, this.theme);
+    setTheme(t === 'auto' ? null : t);
   };
 
   override render() {
@@ -98,16 +94,16 @@ export class CalApp extends LitElement {
       <cal-toolbar .app=${app} @command=${this.onCommand}></cal-toolbar>
       <main @open-block=${this.onOpenBlock} @open-frame=${this.onOpenFrame} @open-hidden=${this.onHidden}>
         <cal-viewport .app=${app} .theme=${this.theme} @pointerdown=${() => { if (!this.dismissed) this.dismissed = true; }}></cal-viewport>
-        ${empty ? html`<section class="empty">
+        ${empty ? html`<section class="popup">
           <h2>Your year is clear</h2>
           <p>${touch.matches ? 'Choose Add a plan' : `Drag across days to block them out, or press ${MOD}K`} and type something like "Lisbon trip 12-19 Mar #travel".</p>
-          <div class="row"><button class="main" @click=${() => { this.dismissed = true; this.palette.show(); }}>Add a plan</button>
-            <button class="edge" @click=${() => this.command('sample')}>Try example plans</button><button @click=${() => (this.dismissed = true)}>Close</button></div>
+          <div class="row"><button class="button primary" @click=${() => { this.dismissed = true; this.palette.show(); }}>Add a plan</button>
+            <button class="button outline" @click=${() => this.command('sample')}>Try example plans</button><button class="button" @click=${() => (this.dismissed = true)}>Close</button></div>
         </section>` : nothing}
         ${this.hidden_ ? html`<div class="menu" role="menu" style="left: ${this.hidden_.x}px; top: ${this.hidden_.y}px">
-          ${this.hidden_.list.map((o) => html`<button role="menuitem" @click=${() => { const id = o.block.id; this.hidden_ = null; app.board.select(id); this.open(id); }}>
-            <span class="swatch" style="background: ${app.board.layer(o.block.layerId)?.color}"></span><span>${o.block.title} <span class="soft">${o.timed ? describeWhen(o.block.when).split(', ')[1] : ''}</span></span></button>`)}</div>` : nothing}
-        ${this.notice ? html`<div class="toast" role="status"><span>${this.notice.text}</span>${this.notice.action ? html`<button @click=${() => { const a = this.notice!.action!; this.notice = null; a.run(); }}>${this.notice.action.label}</button>` : html`<span></span>`}</div>` : nothing}
+          ${this.hidden_.list.map((o) => html`<button class="item" role="menuitem" @click=${() => { const id = o.block.id; this.hidden_ = null; app.board.select(id); this.open(id); }}>
+            <span class="swatch" style="--swatch: ${app.board.layer(o.block.layerId)?.color}"></span><span class="clip">${o.block.title} <span class="soft">${o.timed ? describeWhen(o.block.when).split(', ')[1] : ''}</span></span></button>`)}</div>` : nothing}
+        ${this.notice ? html`<div class="toast" role="status"><span>${this.notice.text}</span>${this.notice.action ? html`<button class="link" @click=${() => { const a = this.notice!.action!; this.notice = null; a.run(); }}>${this.notice.action.label}</button>` : nothing}</div>` : nothing}
       </main>
       ${this.panel ? html`<aside @close=${() => (this.panel = null)} @open-block=${this.onOpenBlock} @open-frame=${this.onOpenFrame} @command=${this.onCommand} aria-label=${this.panel === 'layers' ? 'Layers and frames' : 'Details'}>
         ${this.panel === 'layers' ? html`<cal-layers .app=${app}></cal-layers>` : html`<cal-inspector .app=${app} .blockId=${this.panel === 'block' ? this.openId : null} .frameId=${this.panel === 'frame' ? this.openId : null}></cal-inspector>`}
@@ -249,10 +245,4 @@ export class CalApp extends LitElement {
   };
 }
 
-export function applyThemeTo(host: HTMLElement, t: Theme) {
-  const vars = { board: t.board, sheet: t.sheet, weekend: t.weekend, rule: t.rule, 'strong-rule': t.strongRule, ink: t.ink, soft: t.soft, marker: t.marker, 'marker-ink': t.markerInk, now: t.now, focus: t.name === 'dark' ? '#8db8ff' : '#2f5fd0' };
-  for (const [k, v] of Object.entries(vars)) host.style.setProperty(`--${k}`, v);
-  host.style.colorScheme = t.name === 'dark' ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.sheet);
-}
 declare global { interface HTMLElementTagNameMap { 'cal-app': CalApp } }

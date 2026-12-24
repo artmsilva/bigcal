@@ -1,0 +1,27 @@
+.themes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+.themes [aria-pressed="true"] { background: var(--marker); border-color: var(--marker); color: var(--marker-ink); }
+.guide main > * { max-width: 900px; }
+.part { margin-top: 72px !important; font: var(--type-title) !important; }
+#text h3 { font: var(--type-heading); margin-top: var(--space-6); }
+.chip { display: inline-block; width: 22px; height: 22px; margin-right: 9px; vertical-align: -6px; border: 1px solid var(--strong-rule); border-radius: var(--radius-small); }
+.table td, .table th { white-space: nowrap; }
+.layers, .measures ul { list-style: none; padding: 0; margin: 0; }
+.layers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 20px; }
+.layers li, .measures li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.style { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4px 24px; align-items: center; border-bottom: 1px solid var(--rule); padding: 14px 0; }
+.style p:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-bottom: 0.1em; }
+.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px; align-items: start; }
+.measures li + li { margin-top: 10px; }
+.measures code { min-width: 8.5em; }
+.length { height: 14px; background: var(--ink); }
+.corner { width: 34px; height: 34px; border: solid var(--ink); border-width: 2px 0 0 2px; }
+#planned { display: block; width: 100%; height: 190px; border: 1px solid var(--strong-rule); }
+.sample { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center; font: var(--type-control); background: var(--sheet); border: 1px solid var(--strong-rule); border-radius: var(--radius-small); padding: var(--space-5); }
+.sample > .field { flex: 1 1 200px; align-self: start; }
+.sample > .items, .sample > .popup { width: min(420px, 100%); }
+.sample .item { margin: 0; }
+.sample .popup p { margin: 8px 0 18px; }
+.sample > .table, .sample > pre { flex: 1 1 260px; }
+summary { cursor: pointer; color: var(--soft); font: var(--type-body); }
+details pre { margin-top: 10px; }
+@media (max-width: 620px) { .style { grid-template-columns: minmax(0, 1fr); } }

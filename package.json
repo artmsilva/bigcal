@@ -2,6 +2,7 @@
   "name": "bigcal",
   "version": "0.1.2",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "A zoomable wall calendar: a year at a glance, down to the hour.",
   "scripts": {

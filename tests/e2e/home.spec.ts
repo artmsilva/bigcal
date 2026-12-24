@@ -162,7 +162,7 @@ for (const [width, height] of [[320, 568], [393, 730], [740, 360], [768, 1024]])
     const buttons = await p.evaluate(() => {
       const root = document.querySelector('cal-app')!.shadowRoot!;
       const bar = root.querySelector('cal-toolbar')!.shadowRoot!;
-      return [...bar.querySelectorAll('h1, button'), ...root.querySelectorAll('.empty button')]
+      return [...bar.querySelectorAll('h1, button'), ...root.querySelectorAll('.popup button')]
         .map((e) => { const r = e.getBoundingClientRect(); return { name: e.textContent!.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom, cut: e.tagName === 'H1' && e.scrollWidth > e.clientWidth }; })
         .filter((r) => r.r > r.l);
     });

@@ -3,18 +3,18 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import type { AnyDoc } from '../core/types';
 import type { ConflictRow, Device } from '../sync/home-adapter';
 import type { AppState } from './app-state';
-import { controls } from './styles';
+import { system } from '../design/lit';
 
 const FIELD: Record<string, string> = { title: 'title', when: 'dates', notes: 'notes', layerId: 'layer', checklist: 'checklist', links: 'links', attachments: 'files', kind: 'type', rrule: 'repeat', name: 'name', color: 'color', order: 'order', deleted: 'deletion' };
 
 /** Where the board is saved, unlocking for editing, devices with access, and changes that lost out in a clash. */
 @customElement('cal-access')
 export class CalAccess extends LitElement {
-  static override styles = [controls, css`
-    dialog { width: 460px; padding: 22px; }
+  static override styles = [system, css`
+    dialog { width: 460px; padding: var(--space-5); }
     p { margin: 8px 0 14px; }
     form { display: grid; gap: 12px; }
-    h3 { font: 700 19px/1.2 "Barlow Condensed", sans-serif; margin: 20px 0 6px; }
+    h3 { margin: 20px 0 6px; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
     .foot { margin-top: 20px; justify-content: end; }
   `];
@@ -51,17 +51,17 @@ export class CalAccess extends LitElement {
         <form @submit=${this.unlock}>
           <label class="field">Passcode<input type="password" name="passcode" autocomplete="current-password" required /></label>
           <label class="field">Name for this device<input name="device" value=${guess} maxlength="60" required /></label>
-          <button class="main" ?disabled=${this.busy}>Unlock editing</button>
+          <button class="button primary" ?disabled=${this.busy}>Unlock editing</button>
         </form>` : nothing}
       ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
       ${this.conflicts.length ? html`<h3>Changes that were not used</h3>
         <p class="soft">Two devices changed the same thing. The first to arrive was kept.</p>
         <ul>${this.conflicts.map((c) => html`<li class="row"><span class="grow">${c.title}: ${Object.keys(c.lost).filter((k) => k !== 'updatedAt' && k !== 'id').map((k) => FIELD[k] ?? k).join(', ')}</span>
-          <button class="edge" @click=${() => this.use(c)}>Use instead</button><button @click=${() => this.dismiss(c)}>Dismiss</button></li>`)}</ul>` : nothing}
+          <button class="button outline" @click=${() => this.use(c)}>Use instead</button><button class="button" @click=${() => this.dismiss(c)}>Dismiss</button></li>`)}</ul>` : nothing}
       ${this.devices.length ? html`<h3>Devices that can edit</h3>
         <ul>${this.devices.map((d) => html`<li class="row"><span class="grow">${d.name} ${d.current ? html`<span class="soft">this one</span>` : html`<span class="soft">last used ${new Date(d.seen).toLocaleDateString()}</span>`}</span>
-          <button @click=${() => this.revoke(d)}>${d.current ? 'Stop editing here' : 'Remove'}</button></li>`)}</ul>` : nothing}
-      <div class="row foot"><button class="edge" @click=${() => this.dialog.close()}>Close</button></div>
+          <button class="button" @click=${() => this.revoke(d)}>${d.current ? 'Stop editing here' : 'Remove'}</button></li>`)}</ul>` : nothing}
+      <div class="row foot"><button class="button outline" @click=${() => this.dialog.close()}>Close</button></div>
     </dialog>`;
   }
 

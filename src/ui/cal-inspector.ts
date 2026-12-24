@@ -5,7 +5,7 @@ import { days, describeWhen, formatDay, formatLocal, isTimezone, parseDay, parse
 import { newId, type Block, type BlockKind, type Frame, type When } from '../core/types';
 import type { AppState } from './app-state';
 import { safeUrl } from './cal-event-card';
-import { controls } from './styles';
+import { system } from '../design/lit';
 
 const REPEATS: [string, string][] = [['', 'Does not repeat'], ['FREQ=DAILY', 'Every day'], ['FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', 'Every weekday'], ['FREQ=WEEKLY', 'Every week'], ['FREQ=WEEKLY;INTERVAL=2', 'Every 2 weeks'], ['FREQ=MONTHLY', 'Every month'], ['FREQ=MONTHLY;INTERVAL=3', 'Every 3 months'], ['FREQ=YEARLY', 'Every year']];
 const ZONES: string[] = (Intl as any).supportedValuesOf?.('timeZone') ?? [];
@@ -13,15 +13,14 @@ const ZONES: string[] = (Intl as any).supportedValuesOf?.('timeZone') ?? [];
 /** Details of one block or frame. Every field saves when you leave it, as one undo step. */
 @customElement('cal-inspector')
 export class CalInspector extends LitElement {
-  static override styles = [controls, css`
-    :host { display: grid; gap: 14px; padding: 16px; width: 340px; max-width: 100%; align-content: start; }
-    .title { font: 700 24px/1.1 "Barlow Condensed", sans-serif; padding: 6px 8px; }
+  static override styles = [system, css`
+    :host { display: grid; gap: 14px; padding: var(--space-4); width: 340px; max-width: 100%; align-content: start; }
+    input.title { font: var(--type-heading); line-height: 1.25; padding: 4px 8px; }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .list { display: grid; gap: 5px; }
     .list .row > button { padding: 6px; }
     .list input:not([type]) { padding: 5px 8px; }
     a { color: inherit; overflow-wrap: anywhere; }
-    .check { display: flex; gap: 8px; align-items: center; }
     p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
     .foot { border-top: 1px solid var(--rule); padding-top: 12px; }
   `];
@@ -49,7 +48,7 @@ export class CalInspector extends LitElement {
     return board.editable(b) ? this.blockForm(b) : this.readOnly(b);
   }
 
-  private close = () => html`<button aria-label="Close details" @click=${() => this.dispatchEvent(new CustomEvent('close', { bubbles: true }))}>Close</button>`;
+  private close = () => html`<button class="button" aria-label="Close details" @click=${() => this.dispatchEvent(new CustomEvent('close', { bubbles: true }))}>Close</button>`;
 
   private readOnly(b: Block) {
     const layer = this.app.board.layer(b.layerId);
@@ -60,7 +59,7 @@ export class CalInspector extends LitElement {
       ${b.notes ? html`<p>${b.notes}</p>` : nothing}
       ${b.checklist?.length ? html`<div class="list">${b.checklist.map((c) => html`<label class="check"><input type="checkbox" disabled .checked=${c.done} />${c.text}</label>`)}</div>` : nothing}
       ${b.links?.map((l) => this.link(l.url, l.label))}
-      ${b.attachments?.map((a) => html`<button class="edge" @click=${() => this.app.openAttachment(a.id, a.name)}>${a.name}</button>`)}`;
+      ${b.attachments?.map((a) => html`<button class="button outline" @click=${() => this.app.openAttachment(a.id, a.name)}>${a.name}</button>`)}`;
   }
 
   private link(url: string, text?: string) {
@@ -104,12 +103,12 @@ export class CalInspector extends LitElement {
         ${checklist.map((c, i) => html`<div class="row">
           <input type="checkbox" aria-label="Done: ${c.text}" .checked=${live(c.done)} @change=${() => set('Tick checklist', { checklist: checklist.map((x, n) => (n === i ? { ...x, done: !x.done } : x)) })} />
           <input aria-label="Checklist item" .value=${live(c.text)} @change=${(e: any) => set('Edit checklist', { checklist: checklist.map((x, n) => (n === i ? { ...x, text: e.target.value } : x)) })} />
-          <button aria-label="Remove ${c.text}" @click=${() => set('Remove checklist item', { checklist: without(checklist, i) })}>Remove</button></div>`)}
+          <button class="button" aria-label="Remove ${c.text}" @click=${() => set('Remove checklist item', { checklist: without(checklist, i) })}>Remove</button></div>`)}
         <input placeholder="Add an item" aria-label="Add a checklist item" @keydown=${this.enter} @change=${(e: any) => { const text = e.target.value.trim(); e.target.value = ''; if (text) set('Add checklist item', { checklist: [...checklist, { id: newId(), text, done: false }] }); }} />
       </div>
       <div class="list">
         <span class="soft">Links</span>
-        ${links.map((l, i) => html`<div class="row">${this.link(l.url, l.label)}<button aria-label="Remove link" @click=${() => set('Remove link', { links: without(links, i) })}>Remove</button></div>`)}
+        ${links.map((l, i) => html`<div class="row">${this.link(l.url, l.label)}<button class="button" aria-label="Remove link" @click=${() => set('Remove link', { links: without(links, i) })}>Remove</button></div>`)}
         <input placeholder="Paste a link" aria-label="Add a link" @keydown=${this.enter} @change=${(e: any) => {
           const text = e.target.value.trim();
           const url = text && (safeUrl(text) ?? (/^[\w-]+(\.[\w-]+)+/.test(text) ? `https://${text}` : null));
@@ -118,14 +117,14 @@ export class CalInspector extends LitElement {
       </div>
       <div class="list">
         <span class="soft">Files</span>
-        ${files.map((a, i) => html`<div class="row"><button class="grow edge" style="text-align: left; overflow: hidden; text-overflow: ellipsis" @click=${() => this.app.openAttachment(a.id, a.name)}>${a.name}</button><button aria-label="Remove ${a.name}" @click=${() => set(`Remove ${a.name}`, { attachments: without(files, i) })}>Remove</button></div>`)}
+        ${files.map((a, i) => html`<div class="row"><button class="button grow clip outline" style="text-align: left" @click=${() => this.app.openAttachment(a.id, a.name)}>${a.name}</button><button class="button" aria-label="Remove ${a.name}" @click=${() => set(`Remove ${a.name}`, { attachments: without(files, i) })}>Remove</button></div>`)}
         <input type="file" aria-label="Attach a file" @change=${(e: any) => { const f = e.target.files[0]; e.target.value = ''; if (f) void this.app.attach(b, f); }} />
       </div>
       <div class="row foot">
-        <button class="edge" @click=${() => this.app.board.goTo(w.type === 'days' ? w.start : parseLocal(w.startLocal)!.day)}>Show on board</button>
-        <button class="edge" @click=${() => { const c = this.app.duplicate(b); this.dispatchEvent(new CustomEvent('open-block', { detail: { id: c.id, fresh: true }, bubbles: true, composed: true })); }}>Duplicate</button>
+        <button class="button outline" @click=${() => this.app.board.goTo(w.type === 'days' ? w.start : parseLocal(w.startLocal)!.day)}>Show on board</button>
+        <button class="button outline" @click=${() => { const c = this.app.duplicate(b); this.dispatchEvent(new CustomEvent('open-block', { detail: { id: c.id, fresh: true }, bubbles: true, composed: true })); }}>Duplicate</button>
         <span class="grow"></span>
-        <button class="danger" @click=${() => this.app.remove(b)}>Delete</button>
+        <button class="button danger" @click=${() => this.app.remove(b)}>Delete</button>
       </div>`;
   }
 
@@ -172,10 +171,10 @@ export class CalInspector extends LitElement {
       </div>
       <p class="soft">Collapsing folds everything that lies fully inside these dates into one band.</p>
       <div class="row foot">
-        <button class="main" @click=${() => set(`${f.collapsed ? 'Expand' : 'Collapse'} ${f.title}`, { collapsed: !f.collapsed })}>${f.collapsed ? 'Expand' : 'Collapse'}</button>
-        <button class="edge" @click=${() => this.app.board.showFrame(f)}>Show on board</button>
+        <button class="button primary" @click=${() => set(`${f.collapsed ? 'Expand' : 'Collapse'} ${f.title}`, { collapsed: !f.collapsed })}>${f.collapsed ? 'Expand' : 'Collapse'}</button>
+        <button class="button outline" @click=${() => this.app.board.showFrame(f)}>Show on board</button>
         <span class="grow"></span>
-        <button class="danger" @click=${() => { void this.app.store.commit(`Delete frame ${f.title}`, [{ store: 'frames', id: f.id, doc: null }]); this.app.notify(`Deleted the ${f.title} frame. Its blocks are still there.`, { label: 'Undo', run: () => this.app.undo() }); }}>Delete</button>
+        <button class="button danger" @click=${() => { void this.app.store.commit(`Delete frame ${f.title}`, [{ store: 'frames', id: f.id, doc: null }]); this.app.notify(`Deleted the ${f.title} frame. Its blocks are still there.`, { label: 'Undo', run: () => this.app.undo() }); }}>Delete</button>
       </div>`;
   }
 }
